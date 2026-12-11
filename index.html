@@ -16,10 +16,8 @@
       --muted: #9aa3b2;
       --accent: #4ade80;
       --accent-soft: rgba(74, 222, 128, 0.16);
-      --warn: #fbbf24;
       --danger: #f87171;
       --border: rgba(255, 255, 255, 0.08);
-      --flash-color: rgba(74, 222, 128, 0.45);
     }
 
     * {
@@ -34,7 +32,6 @@
       color: var(--text);
       min-height: 100dvh;
       padding: env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));
-      transition: background-color 0.25s ease;
     }
 
     body.stealth {
@@ -46,35 +43,6 @@
       --accent: #68a682;
       --accent-soft: rgba(104, 166, 130, 0.14);
       --border: rgba(255, 255, 255, 0.05);
-    }
-
-    /* 音なしの画面枠フラッシュ用オーバーレイ */
-    .visual-flash-overlay {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      z-index: 999;
-      box-shadow: inset 0 0 0 8px var(--flash-color), inset 0 0 48px var(--flash-color);
-    }
-
-    .visual-flash-overlay.active {
-      animation: visualPulse 1.1s ease-in-out 3;
-    }
-
-    @keyframes visualPulse {
-      0% {
-        opacity: 0;
-      }
-      35% {
-        opacity: 1;
-      }
-      70% {
-        opacity: 0.25;
-      }
-      100% {
-        opacity: 0;
-      }
     }
 
     .app {
@@ -107,9 +75,11 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 12px 14px;
+      min-height: 44px;
       cursor: pointer;
-      transition: transform 0.08s ease, background-color 0.2s ease, border-color 0.2s ease;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background-color 0.2s ease;
     }
 
     button:active {
@@ -139,40 +109,6 @@
       border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
-      transition: box-shadow 0.25s ease, border-color 0.25s ease;
-    }
-
-    .card.visual-alert {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft), 0 0 28px rgba(74, 222, 128, 0.25);
-      animation: cardGlow 0.9s ease-in-out 3;
-    }
-
-    @keyframes cardGlow {
-      0%, 100% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.012);
-      }
-    }
-
-    .status-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(74, 222, 128, 0.45);
-      color: var(--text);
-      font-size: 0.9rem;
-      margin-bottom: 14px;
-    }
-
-    .status-banner.show {
-      display: flex;
     }
 
     .timer-display {
@@ -194,7 +130,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-top: 8px;
+      margin-top: 12px;
     }
 
     .stat-box {
@@ -220,7 +156,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     .btn-row.full {
@@ -283,7 +219,7 @@
       margin: 10px 0 6px;
     }
 
-    input, select {
+    input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
@@ -295,9 +231,6 @@
   </style>
 </head>
 <body>
-  <!-- 完全無音の画面枠フラッシュ用レイヤー -->
-  <div id="visualFlashOverlay" class="visual-flash-overlay" aria-hidden="true"></div>
-
   <div class="app">
     <header>
       <h1>Nomisugi Guard</h1>
@@ -307,13 +240,8 @@
       </div>
     </header>
 
-    <div id="visualBanner" class="status-banner" role="status" aria-live="polite">
-      <span id="visualBannerText">サインが出たにゃ！</span>
-      <button id="dismissBannerBtn" type="button" class="ghost" style="padding: 6px 10px; font-size: 0.8rem;">閉じる</button>
-    </div>
-
-    <section id="timerCard" class="card">
-      <div class="section-title">次の一杯・お水休憩タイマー（完全無音・光通知）</div>
+    <section class="card">
+      <div class="section-title">次の一杯・お水休憩タイマー</div>
       <div id="timerDisplay" class="timer-display">00:00</div>
       <div id="timerSub" class="timer-sub">待機中だにゃ</div>
 
@@ -327,9 +255,9 @@
         <button id="resetSessionBtn" type="button" class="danger-soft">リセット</button>
       </div>
 
-      <div class="btn-row full" style="margin-top: 10px;">
+      <div class="btn-row full">
         <button id="testZeroBtn" type="button" class="ghost" style="font-size: 0.84rem;">
-          ⏩ テスト用：待機時間を0秒にする（光通知テスト）
+          ⏩ テスト用：待機時間を0秒にする
         </button>
       </div>
 
@@ -364,7 +292,7 @@
       <label for="intervalMinutes">休憩・待機タイマー（分）</label>
       <input id="intervalMinutes" type="number" min="1" max="180" value="30" />
 
-      <label for="lastTrainTime">終電時刻（任意・15分前に光通知）</label>
+      <label for="lastTrainTime">終電時刻（任意・15分前に通知）</label>
       <input id="lastTrainTime" type="time" />
 
       <div class="btn-row" style="margin-top: 16px;">
@@ -391,20 +319,14 @@
     };
 
     let state = loadState();
-    let bannerTimer = null;
 
     const els = {
-      timerCard: document.getElementById("timerCard"),
       timerDisplay: document.getElementById("timerDisplay"),
       timerSub: document.getElementById("timerSub"),
       drinkCount: document.getElementById("drinkCount"),
       pureAlcohol: document.getElementById("pureAlcohol"),
       waterCount: document.getElementById("waterCount"),
       logList: document.getElementById("logList"),
-      visualFlashOverlay: document.getElementById("visualFlashOverlay"),
-      visualBanner: document.getElementById("visualBanner"),
-      visualBannerText: document.getElementById("visualBannerText"),
-      dismissBannerBtn: document.getElementById("dismissBannerBtn"),
       stealthBtn: document.getElementById("stealthBtn"),
       settingsBtn: document.getElementById("settingsBtn"),
       settingsModal: document.getElementById("settingsModal"),
@@ -451,26 +373,30 @@
       state.logs = state.logs.slice(0, 30);
     }
 
-    // ★ 完全無音・視覚（画面枠＆カードの点滅＋バナー）のみの通知処理
-    function triggerVisualAlert(message, accentHex = "#4ade80", flashRgba = "rgba(74, 222, 128, 0.45)") {
-      document.documentElement.style.setProperty("--flash-color", flashRgba);
-      document.documentElement.style.setProperty("--accent", accentHex);
+    // 最初の通知ロジック（バイブ＋電子音）
+    function playAlertSound() {
+      try {
+        if (typeof navigator.vibrate === "function") {
+          navigator.vibrate([300, 100, 300]);
+        }
+      } catch {}
 
-      // 画面枠フラッシュを再発動させるため一度クラスを外して次フレームで付与
-      els.visualFlashOverlay.classList.remove("active");
-      els.timerCard.classList.remove("visual-alert");
-      void els.visualFlashOverlay.offsetWidth;
-      els.visualFlashOverlay.classList.add("active");
-      els.timerCard.classList.add("visual-alert");
-
-      els.visualBannerText.textContent = message;
-      els.visualBanner.classList.add("show");
-
-      clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => {
-        els.visualBanner.classList.remove("show");
-        els.timerCard.classList.remove("visual-alert");
-      }, 6000);
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+        osc.onended = () => ctx.close();
+      } catch {}
     }
 
     function render() {
@@ -479,9 +405,9 @@
 
       els.timerDisplay.textContent = formatTime(state.remainingSeconds);
       if (state.isRunning && state.remainingSeconds > 0) {
-        els.timerSub.textContent = "カウントダウン中だにゃ（音なし・光通知）";
+        els.timerSub.textContent = "カウントダウン中だにゃ";
       } else if (state.isRunning && state.remainingSeconds === 0) {
-        els.timerSub.textContent = "00:00 到達！お水やペース確認のサインだにゃ";
+        els.timerSub.textContent = "時間になったにゃ！";
       } else {
         els.timerSub.textContent = "待機中だにゃ";
       }
@@ -521,13 +447,9 @@
       const diffMinutes = (target - now) / 60000;
       if (diffMinutes > 0 && diffMinutes <= 15) {
         state.lastTrainAlerted = true;
-        addLog("終電15分前の光サインを表示");
+        addLog("終電15分前通知");
         saveState();
-        triggerVisualAlert(
-          `終電（${state.lastTrainTime}）まであと15分以内だにゃ！`,
-          "#fbbf24",
-          "rgba(251, 191, 36, 0.45)"
-        );
+        playAlertSound();
       }
     }
 
@@ -537,12 +459,8 @@
         state.remainingSeconds -= 1;
         changed = true;
         if (state.remainingSeconds === 0) {
-          addLog("タイマー00:00（光通知）");
-          triggerVisualAlert(
-            "タイマーが 00:00 になったにゃ！お水休憩やペース確認の時間だにゃ",
-            "#4ade80",
-            "rgba(74, 222, 128, 0.48)"
-          );
+          addLog("タイマー00:00");
+          playAlertSound();
         }
       }
       checkLastTrain();
@@ -594,16 +512,7 @@
       addLog("テスト：待機時間を0秒に変更");
       saveState();
       render();
-      triggerVisualAlert(
-        "【テスト】00:00 光通知サインだにゃ！音は鳴ってないにゃよ",
-        "#4ade80",
-        "rgba(74, 222, 128, 0.5)"
-      );
-    });
-
-    els.dismissBannerBtn.addEventListener("click", () => {
-      els.visualBanner.classList.remove("show");
-      els.timerCard.classList.remove("visual-alert");
+      playAlertSound();
     });
 
     els.stealthBtn.addEventListener("click", () => {
