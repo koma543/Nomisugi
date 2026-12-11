@@ -975,8 +975,19 @@
       </div>
 
       <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-2">
-        <p class="text-xs font-bold text-slate-200">飲んだもの・杯数内訳</p>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-bold text-slate-200">飲んだもの・杯数内訳</p>
+          <p class="text-[11px] text-slate-400">1件ずつ削除できます</p>
+        </div>
         <div id="detailBreakdownList" class="divide-y divide-slate-800/80 text-xs"></div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-bold text-slate-200">記録されたログ一覧（1件ずつ削除）</p>
+          <span id="detailHistoryCount" class="tabular-nums text-[11px] text-slate-400">0件</span>
+        </div>
+        <div id="detailHistoryList" class="divide-y divide-slate-800/80 text-xs"></div>
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-1">
@@ -1260,6 +1271,8 @@
       detailEvalText: document.getElementById('detailEvalText'),
       detailConditionLabel: document.getElementById('detailConditionLabel'),
       detailBreakdownList: document.getElementById('detailBreakdownList'),
+      detailHistoryCount: document.getElementById('detailHistoryCount'),
+      detailHistoryList: document.getElementById('detailHistoryList'),
       deleteArchiveItemBtn: document.getElementById('deleteArchiveItemBtn'),
       closeDetailModalBtn: document.getElementById('closeDetailModalBtn'),
       closeDetailOkBtn: document.getElementById('closeDetailOkBtn')
@@ -1788,6 +1801,62 @@
       if (!log) return;
       activeDetailLogId = logId;
 
+      renderArchiveDetailContent(log);
+
+      dom.archiveDetailModal.classList.remove('hidden');
+      dom.archiveDetailModal.classList.add('flex');
+    }
+
+    /**
+     * セッションログ内の個別履歴（1杯・お水1回）を削除し、集計と評価を再計算する
+     */
+    function recalculateSessionLogFromHistory(log) {
+      const items = Array.isArray(log.history) ? log.history : [];
+      let alcoholCount = 0;
+      let waterCount = 0;
+      let totalGrams = 0;
+
+      // 時系列順（古い順）に走査して当時の連続飲酒カウントを正確に再現する
+      const chronological = [...items].reverse();
+      let streak = 0;
+
+      chronological.forEach((entry) => {
+        if (entry.type === 'water') {
+          waterCount += 1;
+          streak = 0;
+          entry.note = '連続飲酒カウントをリセット';
+        } else {
+          alcoholCount += 1;
+          streak += 1;
+          totalGrams = Number((totalGrams + (Number(entry.grams) || 0)).toFixed(1));
+          const earlyTag = String(entry.note || '').includes('早めペース') ? ' · 早めペース記録' : '';
+          const streakTag = streak >= 2 ? ` · 連続${streak}杯目` : '';
+          entry.note = `${alcoholCount}杯目${earlyTag}${streakTag}`;
+        }
+      });
+
+      log.currentDrinks = alcoholCount;
+      log.waterCount = waterCount;
+      log.pureAlcoholGrams = totalGrams;
+      log.breakdown = buildDrinkBreakdown(items);
+      log.evaluation = evaluateDrinkingSession(log);
+    }
+
+    function deleteSingleHistoryEntryInLog(logId, entryId) {
+      const logIndex = (state.sessionLogs || []).findIndex((item) => item.id === logId);
+      if (logIndex === -1) return;
+
+      const log = state.sessionLogs[logIndex];
+      log.history = (log.history || []).filter((entry) => entry.id !== entryId);
+      recalculateSessionLogFromHistory(log);
+
+      saveState();
+      renderSetupScreen();
+      renderArchiveDetailContent(log);
+      showAlertBanner('ログ削除', '1件の記録を削除しました', '杯数・純アルコール量・飲み方評価を再計算しました。');
+    }
+
+    function renderArchiveDetailContent(log) {
       dom.detailDateLabel.textContent = `${log.date} · ${log.endedAt || ''} 終了`;
       dom.detailTitleLabel.textContent = `お酒 ${log.currentDrinks}杯 / お水 ${log.waterCount}杯 (純アル ${formatGrams(log.pureAlcoholGrams)}g)`;
 
@@ -1818,8 +1887,49 @@
           .join('');
       }
 
-      dom.archiveDetailModal.classList.remove('hidden');
-      dom.archiveDetailModal.classList.add('flex');
+      const entries = Array.isArray(log.history) ? log.history : [];
+      dom.detailHistoryCount.textContent = `${entries.length}件`;
+
+      if (entries.length === 0) {
+        dom.detailHistoryList.innerHTML = '<p class="py-2 text-slate-500">個別の記録はありません</p>';
+      } else {
+        dom.detailHistoryList.innerHTML = entries
+          .map((entry, idx) => {
+            const safeEntryId = entry.id || `entry-${idx}`;
+            entry.id = safeEntryId;
+            const gramText =
+              entry.type === 'water'
+                ? '<span class="tabular-nums text-sky-300">+0g</span>'
+                : `<span class="tabular-nums text-amber-300">+${formatGrams(entry.grams)}g</span>`;
+
+            return `
+              <div class="flex items-center justify-between gap-2 py-2">
+                <div class="min-w-0">
+                  <p class="truncate font-bold text-slate-100">
+                    <span class="mr-1">${entry.emoji || (entry.type === 'water' ? '💧' : '🍺')}</span>
+                    <span>${entry.title}</span>
+                    <span class="ml-1.5 text-[11px] font-semibold">${gramText}</span>
+                  </p>
+                  <p class="tabular-nums text-[11px] text-slate-400">${entry.time || '--:--'} · ${entry.note || ''}</p>
+                </div>
+                <button
+                  type="button"
+                  data-entry-id="${safeEntryId}"
+                  class="delete-single-entry-btn shrink-0 rounded-lg border border-rose-500/40 bg-rose-950/40 px-2.5 py-1 text-[11px] font-bold text-rose-300 transition hover:bg-rose-900/60"
+                >
+                  削除
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+
+        Array.from(dom.detailHistoryList.querySelectorAll('.delete-single-entry-btn')).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            deleteSingleHistoryEntryInLog(log.id, btn.dataset.entryId);
+          });
+        });
+      }
     }
 
     function closeArchiveDetailModal() {
@@ -2109,24 +2219,42 @@
               `お酒 ${item.currentDrinks}杯`;
 
             return `
-              <button
-                type="button"
-                data-log-id="${item.id}"
-                class="archive-row-btn flex w-full items-center justify-between gap-3 py-3.5 text-left transition hover:bg-slate-900/50 rounded-xl px-1"
-              >
-                <div class="min-w-0 space-y-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="tabular-nums text-xs font-extrabold text-amber-300">${item.date}</span>
-                    <span class="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-200">${ev.grade}</span>
-                    <span class="text-[11px] font-bold ${cond.badgeClass}">${cond.label}</span>
+              <div class="flex items-center justify-between gap-2 py-3.5 px-1 rounded-xl hover:bg-slate-900/40 transition">
+                <button
+                  type="button"
+                  data-log-id="${item.id}"
+                  class="archive-row-btn min-w-0 flex-1 text-left"
+                >
+                  <div class="min-w-0 space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="tabular-nums text-xs font-extrabold text-amber-300">${item.date}</span>
+                      <span class="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-200">${ev.grade}</span>
+                      <span class="text-[11px] font-bold ${cond.badgeClass}">${cond.label}</span>
+                    </div>
+                    <p class="truncate text-xs font-bold text-slate-100">${breakdownText}</p>
+                    <p class="tabular-nums text-[11px] text-slate-400">
+                      純アルコール ${formatGrams(item.pureAlcoholGrams)}g · お水 ${item.waterCount || 0}杯 · 目標 ${item.goalDrinks}杯
+                    </p>
                   </div>
-                  <p class="truncate text-xs font-bold text-slate-100">${breakdownText}</p>
-                  <p class="tabular-nums text-[11px] text-slate-400">
-                    純アルコール ${formatGrams(item.pureAlcoholGrams)}g · お水 ${item.waterCount || 0}杯 · 目標 ${item.goalDrinks}杯
-                  </p>
+                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    data-log-id="${item.id}"
+                    class="archive-row-btn rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-slate-300 transition hover:border-slate-500 hover:text-white"
+                  >
+                    詳細
+                  </button>
+                  <button
+                    type="button"
+                    data-delete-log-id="${item.id}"
+                    aria-label="${item.date} のログを削除"
+                    class="archive-quick-delete-btn rounded-lg border border-rose-500/40 bg-rose-950/40 px-2.5 py-1.5 text-[11px] font-bold text-rose-300 transition hover:bg-rose-900/60"
+                  >
+                    削除
+                  </button>
                 </div>
-                <span class="shrink-0 text-xs font-bold text-slate-400">詳細 →</span>
-              </button>
+              </div>
             `;
           })
           .join('');
@@ -2134,6 +2262,20 @@
         Array.from(dom.archiveListContainer.querySelectorAll('.archive-row-btn')).forEach((btn) => {
           btn.addEventListener('click', () => {
             openArchiveDetailModal(btn.dataset.logId);
+          });
+        });
+
+        Array.from(dom.archiveListContainer.querySelectorAll('.archive-quick-delete-btn')).forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const targetId = btn.dataset.deleteLogId;
+            state.sessionLogs = (state.sessionLogs || []).filter((logItem) => logItem.id !== targetId);
+            if (activeDetailLogId === targetId) {
+              closeArchiveDetailModal();
+            }
+            saveState();
+            renderSetupScreen();
+            showAlertBanner('ログ削除', '選択した飲み会ログを削除しました', '一覧と限界目安を更新しました。');
           });
         });
       }
@@ -2260,7 +2402,9 @@
           '<p id="historyEmptyText" class="py-4 text-center text-xs text-slate-500">まだ記録がありません</p>';
       } else {
         dom.historyListContainer.innerHTML = state.history
-          .map((item) => {
+          .map((item, idx) => {
+            const safeId = item.id || `hist-${idx}`;
+            item.id = safeId;
             const isWater = item.type === 'water';
             const displayTitle = state.stealthMode
               ? isWater
@@ -2274,7 +2418,7 @@
                 )}g</span>`;
 
             return `
-              <div class="flex items-center justify-between gap-3 py-2.5">
+              <div class="flex items-center justify-between gap-2.5 py-2.5">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="text-lg shrink-0">${state.stealthMode ? '📌' : item.emoji}</span>
                   <div class="min-w-0">
@@ -2282,12 +2426,69 @@
                     <p class="tabular-nums text-[11px] text-slate-400">${item.time} · ${item.note || ''}</p>
                   </div>
                 </div>
-                ${gramBadge}
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${gramBadge}
+                  <button
+                    type="button"
+                    data-live-entry-id="${safeId}"
+                    aria-label="${displayTitle} を削除"
+                    class="live-history-delete-btn rounded-lg border border-slate-700/80 bg-slate-900/90 px-2 py-1 text-[11px] font-bold text-slate-300 transition hover:border-rose-500/50 hover:bg-rose-950/40 hover:text-rose-300"
+                  >
+                    削除
+                  </button>
+                </div>
               </div>
             `;
           })
           .join('');
+
+        Array.from(dom.historyListContainer.querySelectorAll('.live-history-delete-btn')).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            deleteLiveHistoryEntry(btn.dataset.liveEntryId);
+          });
+        });
       }
+    }
+
+    /**
+     * 進行中のドリンク・お水履歴を1件ずつ削除して集計を再計算する
+     */
+    function deleteLiveHistoryEntry(entryId) {
+      state.history = (state.history || []).filter((item) => item.id !== entryId);
+
+      let alcoholCount = 0;
+      let waterCount = 0;
+      let totalGrams = 0;
+
+      const chronological = [...state.history].reverse();
+      let streak = 0;
+      chronological.forEach((entry) => {
+        if (entry.type === 'water') {
+          waterCount += 1;
+          streak = 0;
+          entry.note = '連続飲酒カウントをリセット';
+        } else {
+          alcoholCount += 1;
+          streak += 1;
+          totalGrams = Number((totalGrams + (Number(entry.grams) || 0)).toFixed(1));
+          const earlyTag = String(entry.note || '').includes('早めペース') ? ' · 早めペース記録' : '';
+          const streakTag = streak >= 2 ? ` · 連続${streak}杯目` : '';
+          entry.note = `${alcoholCount}杯目${earlyTag}${streakTag}`;
+        }
+      });
+
+      state.currentDrinks = alcoholCount;
+      state.waterCount = waterCount;
+      state.consecutiveAlcoholDrinks = streak;
+      state.pureAlcoholGrams = totalGrams;
+
+      if (state.pureAlcoholGrams < 60) state.notifiedLimit60g = false;
+      if (state.pureAlcoholGrams < 40) state.notifiedCaution40g = false;
+      if (state.pureAlcoholGrams < 20) state.notifiedTipsy20g = false;
+
+      saveState();
+      renderSessionScreen();
+      showAlertBanner('記録削除', '1件の履歴を削除しました', '杯数と純アルコール量を再計算しました。');
     }
 
     function renderAll() {
