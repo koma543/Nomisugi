@@ -25,7 +25,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* プラン設定画面のカード質感 */
+    /* カード表面の質感 */
     .guard-card {
       background: linear-gradient(180deg, rgba(16, 23, 41, 0.96) 0%, rgba(11, 16, 30, 0.98) 100%);
       border: 1px solid rgba(148, 163, 184, 0.14);
@@ -150,7 +150,6 @@
           title="ステルスモード"
           class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-700/80 bg-slate-900/90 text-slate-200 transition hover:border-slate-500 hover:bg-slate-800"
         >
-          <!-- 目アイコン（SVG） -->
           <svg id="eyeIconSvg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
             <circle cx="12" cy="12" r="3" />
@@ -160,8 +159,8 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-xl px-4 pb-10 pt-5">
-    <!-- 2. プラン設定画面 -->
+  <main class="mx-auto max-w-xl px-4 pb-12 pt-5">
+    <!-- 2. プラン設定画面（最上部） -->
     <section id="setupScreen" class="space-y-4">
       <div class="guard-card rounded-3xl p-5 sm:p-6 space-y-6">
         <div>
@@ -173,7 +172,7 @@
           </p>
         </div>
 
-        <!-- 飲み会の時間 -->
+        <!-- 飲み会の時間（開始・終了目安を反映、単独の「何分間」表示は省略） -->
         <div class="space-y-3 border-b border-slate-800/80 pb-5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -183,6 +182,11 @@
             <span id="durationReadout" class="tabular-nums text-base font-extrabold text-amber-400">
               120分 (2時間)
             </span>
+          </div>
+
+          <div class="flex items-center justify-between rounded-2xl border border-slate-800/90 bg-slate-950/75 px-3.5 py-2 text-xs text-slate-300 tabular-nums">
+            <span>開始目安: <strong id="startTimeEstimate" class="text-white">--:--</strong></span>
+            <span>終了目安: <strong id="endTimeEstimate" class="text-amber-300">--:--</strong></span>
           </div>
 
           <div class="grid grid-cols-4 gap-2">
@@ -207,7 +211,7 @@
             max="360"
             step="15"
             value="120"
-            aria-label="飲み会の時間（分）"
+            aria-label="飲み会の時間"
             class="pace-slider mt-2"
           />
           <div class="flex justify-between text-[11px] text-slate-500 tabular-nums">
@@ -265,9 +269,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <span class="text-base">🚃</span>
-              <label for="lastTrainTimeInput" id="lastTrainLabel" class="text-sm font-bold text-slate-100">
-                終電時刻 (任意)
-              </label>
+              <span id="lastTrainLabel" class="text-sm font-bold text-slate-100">終電時刻 (任意)</span>
             </div>
             <p id="lastTrainHelper" class="mt-0.5 text-xs text-slate-400">
               設定すると15分前に帰る準備をお知らせ
@@ -278,14 +280,16 @@
             <input
               id="lastTrainTimeInput"
               type="time"
-              class="tabular-nums rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-2 text-xs font-bold text-slate-100 focus:border-amber-400 focus:outline-none"
+              aria-label="終電時刻"
+              class="tabular-nums rounded-2xl border border-slate-700/80 bg-slate-950 px-3 py-2.5 text-sm font-bold text-slate-100 focus:border-amber-400 focus:outline-none"
             />
             <button
               id="clearLastTrainBtn"
               type="button"
-              class="hidden rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-[11px] font-semibold text-slate-400 transition hover:text-slate-200"
+              aria-label="終電時刻をクリア"
+              class="hidden rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs font-bold text-slate-400 hover:text-slate-200"
             >
-              解除
+              クリア
             </button>
           </div>
         </div>
@@ -293,10 +297,10 @@
         <!-- ステルスモード -->
         <div class="flex items-center justify-between gap-4">
           <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="text-base">🕵️</span>
               <span id="stealthSwitchLabel" class="text-sm font-bold text-slate-100">ステルスモード</span>
-              <span class="rounded-md border border-slate-700 bg-slate-800/90 px-2 py-0.5 text-[10px] font-bold text-slate-300">
+              <span class="rounded-md border border-slate-700 bg-slate-800/90 px-2 py-0.5 text-[11px] font-bold text-slate-300">
                 通知偽装
               </span>
             </div>
@@ -310,12 +314,12 @@
             type="button"
             role="switch"
             aria-checked="false"
-            aria-label="ステルスモードを切り替える"
-            class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border border-slate-700 bg-slate-800 p-0.5 transition-colors duration-200"
+            aria-label="ステルスモード切替スイッチ"
+            class="relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border border-slate-700 bg-slate-800 p-0.5 transition-colors duration-200"
           >
             <span
               id="stealthSwitchKnob"
-              class="pointer-events-none inline-block h-6 w-6 translate-x-0 rounded-full bg-white shadow transition-transform duration-200"
+              class="pointer-events-none inline-block h-6.5 w-6.5 translate-x-0 rounded-full bg-white shadow-md transition-transform duration-200"
             ></span>
           </button>
         </div>
@@ -323,20 +327,20 @@
 
       <!-- 通知とチャイムの確認カード -->
       <div class="guard-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="text-base">🔔</span>
-            <h3 id="chimeCardTitle" class="text-sm font-bold text-slate-100">通知とチャイムの確認</h3>
+        <div class="flex items-start gap-3 min-w-0">
+          <span class="mt-0.5 text-lg shrink-0">🔔</span>
+          <div class="min-w-0">
+            <p id="chimeCardTitle" class="text-sm font-bold text-slate-100">通知とチャイムの確認</p>
+            <p id="chimeStatusText" class="mt-0.5 text-xs leading-relaxed text-slate-400">
+              画面内アラートとチャイム音でお知らせします
+            </p>
           </div>
-          <p id="chimeStatusText" class="mt-1 text-xs leading-relaxed text-slate-400">
-            画面内アラートとチャイム音でお知らせします
-          </p>
         </div>
 
         <button
           id="testChimeBtn"
           type="button"
-          class="shrink-0 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 active:scale-95"
+          class="shrink-0 rounded-2xl border border-slate-700/90 bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-100 transition hover:border-slate-500 hover:bg-slate-800 active:scale-95"
         >
           テスト鳴動
         </button>
@@ -351,28 +355,100 @@
         <span id="startPartyBtnText">飲み会をスタートする</span>
         <span>🍻</span>
       </button>
+
+      <!-- 日付別ログ＆自分の限界確認カード -->
+      <div id="archiveLogCard" class="guard-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 id="archiveHeading" class="text-base font-extrabold text-white">
+              日付別ログ・自分の限界
+            </h3>
+            <p id="archiveSubheading" class="mt-0.5 text-xs text-slate-400">
+              日付を選んで過去の記録・飲み方の評価・体調確認を見返せます
+            </p>
+          </div>
+          <span id="archiveTotalBadge" class="tabular-nums rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-bold text-slate-300">
+            保存 0件
+          </span>
+        </div>
+
+        <!-- 自分の限界目安サマリー -->
+        <div id="personalLimitBox" class="rounded-2xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span id="personalLimitLabel" class="text-xs font-bold text-amber-300">
+              あなたの限界目安
+            </span>
+            <span id="personalLimitValue" class="tabular-nums text-xs font-extrabold text-white">
+              まだデータがありません
+            </span>
+          </div>
+          <p id="personalLimitDetail" class="text-[11px] leading-relaxed text-slate-400">
+            飲み会終了時の「体調確認」を記録すると、つらくなりやすい純アルコール量の目安が自動更新されます。
+          </p>
+        </div>
+
+        <!-- 日付指定コントロール -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+            <label for="logDateFilterInput" class="text-xs font-bold text-slate-300 shrink-0">
+              日付を指定
+            </label>
+            <input
+              id="logDateFilterInput"
+              type="date"
+              class="tabular-nums w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-2 text-xs font-bold text-slate-100 focus:border-amber-400 focus:outline-none"
+            />
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              id="logTodayBtn"
+              type="button"
+              class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800"
+            >
+              今日
+            </button>
+            <button
+              id="logShowAllBtn"
+              type="button"
+              class="rounded-xl border border-amber-500/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-300 transition hover:bg-amber-500/25"
+            >
+              すべて表示
+            </button>
+          </div>
+        </div>
+
+        <!-- 選択日付・履歴一覧 -->
+        <div id="archiveListContainer" class="divide-y divide-slate-800/80">
+          <p class="py-5 text-center text-xs text-slate-500">
+            まだ保存された飲み会ログがありません
+          </p>
+        </div>
+      </div>
     </section>
 
-    <!-- 3. アクティブセッション画面 -->
-    <section id="sessionScreen" class="hidden space-y-4">
-      <div class="guard-card rounded-3xl p-5 sm:p-6 space-y-6">
-        <div class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-400">
-          <span id="overallRemainingText" class="tabular-nums">全体残り: 120分</span>
-          <span id="lastTrainSessionBadge" class="hidden tabular-nums rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-300">
+    <!-- 3. 進行画面（タイマー・記録・ログを近くに配置） -->
+    <section id="sessionScreen" class="hidden space-y-3.5">
+      <div class="guard-card rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <p id="overallRemainingText" class="tabular-nums text-xs font-semibold text-slate-400">
+            全体残り: 120分
+          </p>
+          <span id="lastTrainSessionBadge" class="tabular-nums hidden rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
             終電 --:--
           </span>
         </div>
 
-        <!-- 中央の円形プログレスリングタイマー -->
+        <!-- 円形カウントダウンリング -->
         <div class="flex flex-col items-center justify-center py-1">
-          <div class="relative flex h-60 w-60 items-center justify-center sm:h-64 sm:w-64">
+          <div class="relative flex h-60 w-60 items-center justify-center">
             <svg class="h-full w-full" viewBox="0 0 220 220" aria-hidden="true">
               <circle
                 cx="110"
                 cy="110"
                 r="96"
                 fill="none"
-                stroke="rgba(148, 163, 184, 0.16)"
+                stroke="rgba(148, 163, 184, 0.14)"
                 stroke-width="11"
               />
               <circle
@@ -391,66 +467,61 @@
             </svg>
 
             <div class="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-              <p id="ringStatusLabel" class="text-xs font-bold tracking-wide text-amber-400">
+              <span id="ringStatusLabel" class="text-xs font-bold text-amber-400">
                 次の1杯までペース調整中
-              </p>
-              <p id="ringCountdownText" class="tabular-nums mt-1.5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+              </span>
+              <span id="ringCountdownText" class="tabular-nums mt-1 text-5xl font-extrabold tracking-tight text-white">
                 30:00
-              </p>
-              <p id="ringHelperText" class="mt-2 text-xs text-slate-400">
-                ゆっくり会話を楽しもう!
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2列ステータスカード -->
-        <div class="grid grid-cols-2 gap-3">
-          <!-- 左：現在の杯数 / 目標 -->
-          <div class="rounded-2xl border border-slate-800/90 bg-slate-950/75 p-4 text-center">
-            <p id="cupStatTitle" class="text-xs font-semibold text-slate-400">現在の杯数 / 目標</p>
-            <p id="cupStatMain" class="tabular-nums mt-2 text-2xl font-extrabold text-white">
-              <span id="currentDrinksNum" class="text-amber-400">0</span>
-              <span class="text-base font-bold text-slate-400"> / <span id="targetDrinksNum">4</span>杯</span>
-            </p>
-            <p id="waterStatSub" class="tabular-nums mt-1.5 text-xs font-semibold text-sky-400">
-              💧 お水: <span id="currentWaterNum">0</span>杯
-            </p>
-          </div>
-
-          <!-- 右：純アルコール量 -->
-          <div class="rounded-2xl border border-slate-800/90 bg-slate-950/75 p-4 text-center">
-            <p id="alcoholStatTitle" class="text-xs font-semibold text-slate-400">純アルコール量</p>
-            <p id="alcoholStatMain" class="tabular-nums mt-2 text-2xl font-extrabold text-white">
-              <span id="pureAlcoholNum">0</span><span class="ml-0.5 text-sm font-bold text-slate-300">g</span>
-            </p>
-            <div class="mt-1.5 flex items-center justify-center gap-1.5">
-              <span id="tipsyDot" class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
-              <span id="tipsyStatusLabel" class="text-xs font-bold text-emerald-400">
-                爽快・ほろ酔い初期
+              </span>
+              <span id="ringHelperText" class="mt-2 text-xs font-medium text-slate-400">
+                ゆっくり会話を楽しみましょう
               </span>
             </div>
           </div>
         </div>
 
-        <!-- 酔いレベルメーター -->
-        <div class="space-y-2 pt-1">
-          <div class="flex items-center justify-between text-xs">
-            <span id="drunkMeterLabel" class="font-semibold text-slate-400">酔いレベルメーター</span>
-            <span id="drunkMeterGuide" class="tabular-nums font-semibold text-slate-400">
-              適正目安 40g / 限界 60g
-            </span>
+        <!-- 現在の杯数/目標・純アルコール量（2カラム） -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-slate-800/90 bg-slate-950/75 p-3.5 text-center">
+            <p id="cupStatTitle" class="text-xs font-medium text-slate-400">現在の杯数 / 目標</p>
+            <p class="tabular-nums mt-1 text-2xl font-extrabold text-white">
+              <span id="currentDrinksNum" class="text-amber-400">0</span>
+              <span class="text-base font-bold text-slate-400"> / <span id="targetDrinksNum">4</span>杯</span>
+            </p>
+            <p id="waterStatSub" class="tabular-nums mt-1 text-xs font-semibold text-sky-400">
+              💧 お水: <span id="currentWaterNum">0</span>杯
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-800/90 bg-slate-950/75 p-3.5 text-center">
+            <p id="alcoholStatTitle" class="text-xs font-medium text-slate-400">純アルコール量</p>
+            <p class="tabular-nums mt-1 text-2xl font-extrabold text-white">
+              <span id="pureAlcoholNum">0</span><span class="ml-0.5 text-sm font-bold text-slate-400">g</span>
+            </p>
+            <div class="mt-1 flex items-center justify-center gap-1.5 text-xs font-bold">
+              <span id="tipsyDot" class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+              <span id="tipsyStatusLabel" class="text-emerald-400">爽快・ほろ酔い前</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 酔いレベルメーター（ほろ酔いライン20g・適正目安40g・限界60g / 自分の限界目安） -->
+        <div class="space-y-2 pt-0.5">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span id="drunkMeterLabel" class="font-medium text-slate-400">酔いレベルメーター（ほろ酔い20g〜）</span>
+            <span id="drunkMeterGuide" class="tabular-nums font-semibold text-slate-400">適正目安 40g / 限界 60g</span>
           </div>
           <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800/90">
             <div
               id="drunkMeterFill"
-              class="h-full w-0 rounded-full bg-emerald-400 transition-all duration-500"
+              class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-300"
+              style="width: 0%;"
             ></div>
           </div>
         </div>
       </div>
 
-      <!-- プライマリCTA：次の1杯を飲む (記録する) -->
+      <!-- 記録アクションボタン群（タイマー直下に配置） -->
       <button
         id="openDrinkModalBtn"
         type="button"
@@ -460,12 +531,11 @@
         <span id="nextDrinkBtnText">次の1杯を飲む (記録する)</span>
       </button>
 
-      <!-- セカンダリ2ボタン：お水を記録 (+0g) / 飲み会を終了する -->
       <div class="grid grid-cols-2 gap-3">
         <button
           id="recordWaterDirectBtn"
           type="button"
-          class="flex items-center justify-center gap-1.5 rounded-2xl border border-slate-700/80 bg-slate-900/90 px-4 py-3.5 text-xs font-bold text-sky-300 transition hover:border-sky-500/50 hover:bg-slate-800 active:scale-[0.99]"
+          class="flex items-center justify-center gap-2 rounded-2xl border border-sky-500/35 bg-sky-950/40 px-4 py-3.5 text-sm font-bold text-sky-200 transition hover:border-sky-400/60 hover:bg-sky-900/50 active:scale-[0.99]"
         >
           <span>💧</span>
           <span id="recordWaterBtnText">お水を記録 (+0g)</span>
@@ -474,15 +544,15 @@
         <button
           id="endPartyBtn"
           type="button"
-          class="flex items-center justify-center gap-1.5 rounded-2xl border border-slate-700/80 bg-slate-900/90 px-4 py-3.5 text-xs font-bold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 active:scale-[0.99]"
+          class="flex items-center justify-center gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/90 px-4 py-3.5 text-sm font-bold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 active:scale-[0.99]"
         >
           <span>🏁</span>
           <span id="endPartyBtnText">飲み会を終了する</span>
         </button>
       </div>
 
-      <!-- 今日のドリンク履歴カード -->
-      <div class="guard-card rounded-3xl p-5 space-y-3">
+      <!-- 今日のドリンク履歴（記録ボタンのすぐ下に配置） -->
+      <div class="guard-card rounded-3xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span>📝</span>
@@ -492,7 +562,7 @@
         </div>
 
         <div id="historyListContainer" class="divide-y divide-slate-800/80">
-          <p id="historyEmptyText" class="py-6 text-center text-xs text-slate-500">
+          <p id="historyEmptyText" class="py-4 text-center text-xs text-slate-500">
             まだ記録がありません
           </p>
         </div>
@@ -500,131 +570,126 @@
     </section>
   </main>
 
-  <!-- 4. ドリンク選択ボトムシートモーダル -->
+  <!-- 4. ドリンク選択ボトムシート -->
   <div
     id="drinkModal"
-    class="fixed inset-0 z-40 hidden items-end justify-center bg-black/70 backdrop-blur-xs sm:items-center sm:p-4"
+    class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 backdrop-blur-xs sm:items-center sm:p-4"
   >
     <div class="w-full max-w-xl rounded-t-3xl border border-slate-700/80 bg-[#101729] p-5 shadow-2xl sm:rounded-3xl sm:p-6 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h3 id="drinkModalTitle" class="text-lg font-extrabold text-white">何を飲みますか？</h3>
+          <h3 id="drinkModalTitle" class="text-lg font-extrabold text-white">何を飲みますか?</h3>
           <p id="drinkModalSubtitle" class="mt-0.5 text-xs text-slate-400">
-            純アルコール量を自動計算して記録します
+            純アルコール量を自動計算して記録します（ほろ酔い目安 20g〜40g / 限界 60g）
           </p>
         </div>
-
         <button
           id="closeDrinkModalBtn"
           type="button"
-          aria-label="ドリンク選択を閉じる"
-          class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-sm font-bold text-slate-300 transition hover:bg-slate-800 hover:text-white"
+          aria-label="閉じる"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700/80 bg-slate-900 text-sm font-bold text-slate-300 transition hover:bg-slate-800"
         >
           ×
         </button>
       </div>
 
-      <!-- 2列ドリンクグリッド -->
       <div class="grid grid-cols-2 gap-3">
         <button
           type="button"
           data-drink-id="beer"
-          class="drink-choice-btn flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-left transition hover:border-amber-400/70 hover:bg-slate-800/90 active:scale-[0.99]"
+          class="drink-choice-btn flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-left transition hover:border-amber-400/60 hover:bg-slate-800/90 active:scale-[0.98]"
         >
-          <span class="text-2xl shrink-0">🍺</span>
-          <div class="min-w-0">
-            <p class="truncate text-sm font-bold text-white">生ビール中</p>
-            <p class="tabular-nums mt-0.5 text-xs font-bold text-amber-400">純アル 20g</p>
+          <span class="text-2xl">🍺</span>
+          <div>
+            <p class="text-sm font-bold text-white">生ビール中</p>
+            <p class="tabular-nums text-xs font-bold text-amber-400">純アル 20g</p>
           </div>
         </button>
 
         <button
           type="button"
           data-drink-id="highball"
-          class="drink-choice-btn flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-left transition hover:border-amber-400/70 hover:bg-slate-800/90 active:scale-[0.99]"
+          class="drink-choice-btn flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-left transition hover:border-amber-400/60 hover:bg-slate-800/90 active:scale-[0.98]"
         >
-          <span class="text-2xl shrink-0">🥃</span>
-          <div class="min-w-0">
-            <p class="truncate text-sm font-bold text-white">ハイボール</p>
-            <p class="tabular-nums mt-0.5 text-xs font-bold text-amber-400">純アル 14g</p>
+          <span class="text-2xl">🥃</span>
+          <div>
+            <p class="text-sm font-bold text-white">ハイボール</p>
+            <p class="tabular-nums text-xs font-bold text-amber-400">純アル 14g</p>
           </div>
         </button>
 
         <button
           type="button"
           data-drink-id="sour"
-          class="drink-choice-btn flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-left transition hover:border-amber-400/70 hover:bg-slate-800/90 active:scale-[0.99]"
+          class="drink-choice-btn flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-left transition hover:border-amber-400/60 hover:bg-slate-800/90 active:scale-[0.98]"
         >
-          <span class="text-2xl shrink-0">🍋</span>
-          <div class="min-w-0">
-            <p class="truncate text-sm font-bold text-white">レモンサワー</p>
-            <p class="tabular-nums mt-0.5 text-xs font-bold text-amber-400">純アル 14g</p>
+          <span class="text-2xl">🍋</span>
+          <div>
+            <p class="text-sm font-bold text-white">レモンサワー</p>
+            <p class="tabular-nums text-xs font-bold text-amber-400">純アル 14g</p>
           </div>
         </button>
 
         <button
           type="button"
           data-drink-id="sake"
-          class="drink-choice-btn flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-left transition hover:border-rose-400/70 hover:bg-slate-800/90 active:scale-[0.99]"
+          class="drink-choice-btn flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-left transition hover:border-rose-400/60 hover:bg-slate-800/90 active:scale-[0.98]"
         >
-          <span class="text-2xl shrink-0">🍶</span>
-          <div class="min-w-0">
-            <p class="truncate text-sm font-bold text-white">日本酒 1合</p>
-            <p class="tabular-nums mt-0.5 text-xs font-bold text-rose-400">純アル 22g</p>
+          <span class="text-2xl">🍶</span>
+          <div>
+            <p class="text-sm font-bold text-white">日本酒 1合</p>
+            <p class="tabular-nums text-xs font-bold text-rose-400">純アル 22g</p>
           </div>
         </button>
 
         <button
           type="button"
           data-drink-id="wine"
-          class="drink-choice-btn flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-left transition hover:border-emerald-400/70 hover:bg-slate-800/90 active:scale-[0.99]"
+          class="drink-choice-btn flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-left transition hover:border-emerald-400/60 hover:bg-slate-800/90 active:scale-[0.98]"
         >
-          <span class="text-2xl shrink-0">🍷</span>
-          <div class="min-w-0">
-            <p class="truncate text-sm font-bold text-white">ワイン 1杯</p>
-            <p class="tabular-nums mt-0.5 text-xs font-bold text-emerald-400">純アル 12g</p>
+          <span class="text-2xl">🍷</span>
+          <div>
+            <p class="text-sm font-bold text-white">ワイン 1杯</p>
+            <p class="tabular-nums text-xs font-bold text-emerald-400">純アル 12g</p>
           </div>
         </button>
 
         <button
           type="button"
           data-drink-id="shochu"
-          class="drink-choice-btn flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-left transition hover:border-amber-400/70 hover:bg-slate-800/90 active:scale-[0.99]"
+          class="drink-choice-btn flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-left transition hover:border-amber-400/60 hover:bg-slate-800/90 active:scale-[0.98]"
         >
-          <span class="text-2xl shrink-0">🧊</span>
-          <div class="min-w-0">
-            <p class="truncate text-sm font-bold text-white">焼酎ロック</p>
-            <p class="tabular-nums mt-0.5 text-xs font-bold text-amber-400">純アル 20g</p>
+          <span class="text-2xl">🧊</span>
+          <div>
+            <p class="text-sm font-bold text-white">焼酎ロック</p>
+            <p class="tabular-nums text-xs font-bold text-amber-400">純アル 20g</p>
           </div>
         </button>
       </div>
 
-      <!-- 全幅チェイサーボタン -->
       <button
         id="modalChaserBtn"
         type="button"
-        class="flex w-full items-center gap-3 rounded-2xl border border-sky-500/40 bg-sky-950/55 p-3.5 text-left transition hover:border-sky-400/70 hover:bg-sky-900/50 active:scale-[0.99]"
+        class="flex w-full items-center gap-3.5 rounded-2xl border border-sky-500/40 bg-gradient-to-r from-sky-950/90 to-blue-950/80 p-4 text-left transition hover:border-sky-400/70 active:scale-[0.99]"
       >
-        <span class="text-2xl shrink-0">💧</span>
-        <div class="min-w-0">
-          <p class="text-sm font-bold text-white">お水・ソフトドリンク (チェイサー)</p>
-          <p class="mt-0.5 text-xs font-semibold text-sky-300">
-            純アル 0g · 連続飲酒カウントをリセット!
-          </p>
+        <span class="text-2xl">💧</span>
+        <div>
+          <p class="text-sm font-extrabold text-sky-200">お水・ソフトドリンク (チェイサー)</p>
+          <p class="text-xs text-sky-300/85">純アル 0g · 連続飲酒カウントをリセット</p>
         </div>
       </button>
     </div>
   </div>
 
-  <!-- 5. ペース早いよ！警告モーダル -->
+  <!-- 5. 「ペース早いよ！」警告モーダル -->
   <div
     id="earlyPaceModal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
   >
     <div class="w-full max-w-md rounded-3xl border border-amber-400/40 bg-[#101729] p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <span id="earlyModalBadge" class="rounded-lg bg-amber-400/15 px-2.5 py-1 text-xs font-bold text-amber-300">
-          ペース警告
+      <div class="flex items-center justify-between gap-2">
+        <span id="earlyModalBadge" class="rounded-lg bg-amber-400/15 px-2.5 py-1 text-xs font-extrabold text-amber-300">
+          ペース早いよ！
         </span>
         <span id="earlyModalRemaining" class="tabular-nums text-xs font-bold text-slate-400">
           目安まで残り --:--
@@ -636,7 +701,7 @@
           予定より早いペースです
         </h3>
         <p id="earlyModalBody" class="mt-1.5 text-xs leading-relaxed text-slate-300">
-          1杯あたりの目安時間がまだ残っています。少し時間を置くか、お水を挟むと最後まで無理なく楽しめます。
+          1杯あたりの目安時間がまだ残っています。あと15分待つか、お水で時間稼ぎすると最後まで無理なく楽しめます。
         </p>
       </div>
 
@@ -644,64 +709,65 @@
         <button
           id="earlyWait15Btn"
           type="button"
-          class="w-full rounded-2xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950 transition hover:bg-amber-300"
+          class="flex w-full items-center justify-center rounded-2xl border border-amber-400/50 bg-amber-500/15 px-4 py-3 text-sm font-extrabold text-amber-200 transition hover:bg-amber-500/25"
         >
-          あと15分待つ
+          あと15分待つ（目安時間を延長）
         </button>
+
         <button
           id="earlyWaterBtn"
           type="button"
-          class="w-full rounded-2xl border border-sky-400/40 bg-sky-500/15 px-4 py-3 text-sm font-bold text-sky-200 transition hover:bg-sky-500/25"
+          class="flex w-full items-center justify-center rounded-2xl border border-sky-400/50 bg-sky-500/15 px-4 py-3 text-sm font-extrabold text-sky-200 transition hover:bg-sky-500/25"
         >
-          お水飲んで時間稼ぎする
+          お水飲んで時間稼ぎする（+0g）
         </button>
+
         <button
           id="earlyProceedBtn"
           type="button"
-          class="w-full rounded-2xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
+          class="flex w-full items-center justify-center rounded-2xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-300 transition hover:bg-slate-800"
         >
-          このまま記録する
+          このままお酒を記録する
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 6. チェイサー割り込みモーダル（お酒2杯連続後） -->
+  <!-- 6. チェイサー割り込み通知モーダル（お酒2杯連続後） -->
   <div
     id="chaserModal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
   >
-    <div class="w-full max-w-md rounded-3xl border border-sky-400/40 bg-[#101729] p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <span id="chaserModalBadge" class="rounded-lg bg-sky-400/15 px-2.5 py-1 text-xs font-bold text-sky-300">
-          チェイサータイム
-        </span>
-        <span class="text-xl">💧</span>
-      </div>
+    <div class="w-full max-w-md rounded-3xl border border-sky-400/45 bg-[#0e182b] p-6 shadow-2xl space-y-4">
+      <span id="chaserModalBadge" class="inline-block rounded-lg bg-sky-400/15 px-2.5 py-1 text-xs font-extrabold text-sky-300">
+        チェイサータイム
+      </span>
 
       <div>
         <h3 id="chaserModalTitle" class="text-lg font-extrabold text-white">
           お酒が2杯連続しました。お水を挟みましょう
         </h3>
         <p id="chaserModalBody" class="mt-1.5 text-xs leading-relaxed text-slate-300">
-          お酒と同量程度のお水やソフトドリンクを挟むと、悪酔いや翌日のだるさを防ぎやすくなります。お水を記録すると連続飲酒カウントがリセットされます。
+          2杯続けてお酒を記録しました。お水やソフトドリンクを挟むと二日酔い防止に効果的です。
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
+      <div class="space-y-2.5 pt-1">
         <button
           id="chaserRecordNowBtn"
           type="button"
-          class="rounded-2xl bg-sky-400 px-4 py-3 text-xs font-extrabold text-slate-950 transition hover:bg-sky-300"
+          class="flex w-full items-center justify-center gap-2 rounded-2xl bg-sky-400 px-4 py-3 text-sm font-extrabold text-slate-950 transition hover:bg-sky-300"
         >
-          今すぐお水を記録する
+          <span>💧</span>
+          <span>お水を記録する（連続カウントリセット）</span>
         </button>
+
         <button
           id="chaserDismissBtn"
           type="button"
-          class="rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-bold text-slate-200 transition hover:bg-slate-800"
+          class="flex w-full items-center justify-center rounded-2xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-300 transition hover:bg-slate-800"
         >
-          あとで飲む
+          あとで飲む（閉じる）
         </button>
       </div>
     </div>
@@ -712,7 +778,7 @@
     id="guideModal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
   >
-    <div class="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-3xl border border-slate-700/80 bg-[#101729] p-6 shadow-2xl space-y-4">
+    <div class="w-full max-w-md rounded-3xl border border-slate-700/80 bg-[#101729] p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">ほろ酔いラインと純アルコール目安</h3>
         <button
@@ -725,26 +791,22 @@
         </button>
       </div>
 
-      <p class="text-xs leading-relaxed text-slate-300">
-        純アルコール量（g）は「摂取量(ml) × 度数(%) × 0.8」で算出します。一般的に20g前後からほろ酔いを感じ始め、40gを超えると酔いが強まり、60g以上は飲み過ぎ・注意ラインとされます。
-      </p>
-
-      <div class="space-y-2 rounded-2xl border border-slate-800 bg-slate-950/75 p-3.5 text-xs">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-emerald-400">爽快・ほろ酔い初期（〜20g未満）</span>
-          <span class="text-slate-400">会話を楽しめる目安</span>
+      <div class="space-y-2.5 text-xs leading-relaxed text-slate-300">
+        <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-3">
+          <p class="font-bold text-emerald-400">0g〜20g未満：ほろ酔い前・爽快</p>
+          <p class="mt-0.5 text-slate-400">会話や食事を楽しみやすい導入段階です。20g前後がほろ酔いラインの目安です。</p>
         </div>
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-amber-300">ほろ酔いライン（20g〜40g未満）</span>
-          <span class="text-slate-400">お水を意識する段階</span>
+        <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-3">
+          <p class="font-bold text-amber-300">20g〜40g未満：心地よいほろ酔いゾーン</p>
+          <p class="mt-0.5 text-slate-400">気分がほぐれやすい範囲です。お水を挟むと心地よさを保ちやすくなります。</p>
         </div>
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-orange-400">注意・飲み過ぎライン（40g〜60g未満）</span>
-          <span class="text-slate-400">ペースを落とす目安</span>
+        <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-3">
+          <p class="font-bold text-orange-300">40g〜60g未満：飲み過ぎ注意ライン</p>
+          <p class="mt-0.5 text-slate-400">判断力やペースが乱れやすくなります。チェイサーを増やし、ペースを落としましょう。</p>
         </div>
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-rose-400">限界ライン（60g以上）</span>
-          <span class="text-slate-400">追加は控えめに</span>
+        <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-3">
+          <p class="font-bold text-rose-400">60g以上：限界ライン</p>
+          <p class="mt-0.5 text-slate-400">翌日の体調不良や飲み過ぎのリスクが高まります。追加を控える目安にしてください。</p>
         </div>
       </div>
 
@@ -755,6 +817,184 @@
       >
         閉じる
       </button>
+    </div>
+  </div>
+
+  <!-- 8. 飲み会終了サマリー・飲み方評価・体調確認モーダル -->
+  <div
+    id="sessionSummaryModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+  >
+    <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-700/90 bg-[#101729] p-5 shadow-2xl sm:p-6 space-y-5">
+      <div>
+        <span id="summaryModalBadge" class="inline-block rounded-lg bg-amber-400/15 px-2.5 py-1 text-[11px] font-bold text-amber-300">
+          飲み会レポート
+        </span>
+        <h3 id="summaryModalTitle" class="mt-1.5 text-lg font-extrabold text-white">
+          飲み方の評価と記録まとめ
+        </h3>
+        <p id="summaryModalMeta" class="tabular-nums mt-0.5 text-xs text-slate-400">
+          --
+        </p>
+      </div>
+
+      <!-- 飲み方の評価カード -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-950/85 p-4 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-400">飲み方の評価</span>
+          <span id="summaryEvalGrade" class="rounded-full px-2.5 py-0.5 text-xs font-extrabold bg-emerald-500/15 text-emerald-300">
+            良好なペース
+          </span>
+        </div>
+        <p id="summaryEvalHeadline" class="text-sm font-extrabold text-white">
+          --
+        </p>
+        <p id="summaryEvalAdvice" class="text-xs leading-relaxed text-slate-300">
+          --
+        </p>
+      </div>
+
+      <!-- 何を何杯飲んだか（内訳・純アルコール） -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-950/85 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-bold text-slate-200">何を何杯飲んだか（内訳）</h4>
+          <span id="summaryTotalsPill" class="tabular-nums text-xs font-extrabold text-amber-400">
+            お酒 0杯 · お水 0杯 · 純アル 0g
+          </span>
+        </div>
+        <div id="summaryBreakdownList" class="divide-y divide-slate-800/80 text-xs">
+          <p class="py-2 text-slate-500">飲酒記録はありません</p>
+        </div>
+      </div>
+
+      <!-- 記録日と体調確認の選択 -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <label for="summaryDateInput" class="text-xs font-bold text-slate-200">
+            ログの記録日
+          </label>
+          <input
+            id="summaryDateInput"
+            type="date"
+            class="tabular-nums rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-slate-100 focus:border-amber-400 focus:outline-none"
+          />
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-200">今の体調確認（自分の限界を知る）</span>
+            <span class="text-[11px] text-slate-400">選択して保存</span>
+          </div>
+          <div id="conditionChoicesGroup" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              data-condition="fine"
+              class="condition-choice-btn rounded-2xl border border-emerald-500/60 bg-emerald-500/15 p-3 text-left transition"
+            >
+              <p class="text-xs font-extrabold text-emerald-300">全く問題なし・スッキリ</p>
+              <p class="mt-0.5 text-[11px] text-slate-300">まだ余裕がある状態</p>
+            </button>
+            <button
+              type="button"
+              data-condition="tipsy"
+              class="condition-choice-btn rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3 text-left transition hover:border-slate-500"
+            >
+              <p class="text-xs font-extrabold text-amber-300">少しほろ酔い・眠気あり</p>
+              <p class="mt-0.5 text-[11px] text-slate-400">心地よい〜そろそろ切り上げ時</p>
+            </button>
+            <button
+              type="button"
+              data-condition="heavy"
+              class="condition-choice-btn rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3 text-left transition hover:border-slate-500"
+            >
+              <p class="text-xs font-extrabold text-orange-300">飲み過ぎた・胃や頭が重たい</p>
+              <p class="mt-0.5 text-[11px] text-slate-400">この量あたりが限界サイン</p>
+            </button>
+            <button
+              type="button"
+              data-condition="sick"
+              class="condition-choice-btn rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3 text-left transition hover:border-slate-500"
+            >
+              <p class="text-xs font-extrabold text-rose-300">かなりしんどい・二日酔い注意</p>
+              <p class="mt-0.5 text-[11px] text-slate-400">水分補給と休息を優先</p>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <button
+          id="discardSummaryBtn"
+          type="button"
+          class="rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-bold text-slate-300 transition hover:bg-slate-800"
+        >
+          保存せず戻る
+        </button>
+        <button
+          id="saveSummaryLogBtn"
+          type="button"
+          class="amber-cta flex-1 rounded-2xl px-4 py-3 text-sm font-extrabold text-slate-950 transition active:scale-[0.99]"
+        >
+          評価と体調をログに保存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. 保存済みログ詳細モーダル -->
+  <div
+    id="archiveDetailModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+  >
+    <div class="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-3xl border border-slate-700/80 bg-[#101729] p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p id="detailDateLabel" class="tabular-nums text-xs font-bold text-amber-300">--</p>
+          <h3 id="detailTitleLabel" class="mt-0.5 text-base font-extrabold text-white">ログ詳細</h3>
+        </div>
+        <button
+          id="closeDetailModalBtn"
+          type="button"
+          aria-label="詳細を閉じる"
+          class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-xs font-bold text-slate-300 hover:bg-slate-800"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-1.5 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-400">飲み方の評価</span>
+          <span id="detailEvalBadge" class="font-bold text-emerald-300">--</span>
+        </div>
+        <p id="detailEvalText" class="text-slate-300 leading-relaxed">--</p>
+        <div class="flex justify-between pt-1 border-t border-slate-800/80">
+          <span class="text-slate-400">記録された体調</span>
+          <span id="detailConditionLabel" class="font-bold text-white">--</span>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-2">
+        <p class="text-xs font-bold text-slate-200">飲んだもの・杯数内訳</p>
+        <div id="detailBreakdownList" class="divide-y divide-slate-800/80 text-xs"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button
+          id="deleteArchiveItemBtn"
+          type="button"
+          class="rounded-2xl border border-rose-500/40 bg-rose-950/40 px-4 py-2.5 text-xs font-bold text-rose-300 transition hover:bg-rose-900/50"
+        >
+          このログを削除
+        </button>
+        <button
+          id="closeDetailOkBtn"
+          type="button"
+          class="rounded-2xl bg-slate-800 px-5 py-2.5 text-xs font-bold text-slate-100 transition hover:bg-slate-700"
+        >
+          閉じる
+        </button>
+      </div>
     </div>
   </div>
 
@@ -813,7 +1053,34 @@
       }
     };
 
-    const STORAGE_KEY = 'nomisugi_guard_v2_state';
+    /**
+     * 体調確認の選択肢メタ情報
+     */
+    const CONDITION_META = {
+      fine: {
+        label: '全く問題なし・スッキリ',
+        badgeClass: 'text-emerald-300',
+        isOverLimit: false
+      },
+      tipsy: {
+        label: '少しほろ酔い・眠気あり',
+        badgeClass: 'text-amber-300',
+        isOverLimit: false
+      },
+      heavy: {
+        label: '飲み過ぎた・胃や頭が重たい',
+        badgeClass: 'text-orange-300',
+        isOverLimit: true
+      },
+      sick: {
+        label: 'かなりしんどい・二日酔い注意',
+        badgeClass: 'text-rose-300',
+        isOverLimit: true
+      }
+    };
+
+    const STORAGE_KEY = 'nomisugi_guard_v3_state';
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 96; // r = 96 -> 603.185789...
 
     /**
      * アプリケーション状態
@@ -841,8 +1108,16 @@
       notifiedLastTrain15Min: false,
       notifiedSessionEnd: false,
 
-      history: []
+      history: [],
+      sessionLogs: [],
+      selectedLogDate: '',
+      showAllLogs: true
     };
+
+    let draftSummary = null;
+    let activeDetailLogId = null;
+    let bannerTimeoutId = null;
+    let audioCtx = null;
 
     const dom = {
       alertBanner: document.getElementById('alertBanner'),
@@ -856,13 +1131,14 @@
       headerSubtitle: document.getElementById('headerSubtitle'),
       openGuideBtn: document.getElementById('openGuideBtn'),
       stealthToggleHeaderBtn: document.getElementById('stealthToggleHeaderBtn'),
-      eyeIconSvg: document.getElementById('eyeIconSvg'),
 
       setupScreen: document.getElementById('setupScreen'),
       setupHeading: document.getElementById('setupHeading'),
       setupSubheading: document.getElementById('setupSubheading'),
       durationLabel: document.getElementById('durationLabel'),
       durationReadout: document.getElementById('durationReadout'),
+      startTimeEstimate: document.getElementById('startTimeEstimate'),
+      endTimeEstimate: document.getElementById('endTimeEstimate'),
       presetChips: Array.from(document.querySelectorAll('.preset-chip')),
       durationSlider: document.getElementById('durationSlider'),
 
@@ -949,11 +1225,49 @@
 
       guideModal: document.getElementById('guideModal'),
       closeGuideModalBtn: document.getElementById('closeGuideModalBtn'),
-      guideOkBtn: document.getElementById('guideOkBtn')
+      guideOkBtn: document.getElementById('guideOkBtn'),
+
+      archiveLogCard: document.getElementById('archiveLogCard'),
+      archiveHeading: document.getElementById('archiveHeading'),
+      archiveSubheading: document.getElementById('archiveSubheading'),
+      archiveTotalBadge: document.getElementById('archiveTotalBadge'),
+      personalLimitLabel: document.getElementById('personalLimitLabel'),
+      personalLimitValue: document.getElementById('personalLimitValue'),
+      personalLimitDetail: document.getElementById('personalLimitDetail'),
+      logDateFilterInput: document.getElementById('logDateFilterInput'),
+      logTodayBtn: document.getElementById('logTodayBtn'),
+      logShowAllBtn: document.getElementById('logShowAllBtn'),
+      archiveListContainer: document.getElementById('archiveListContainer'),
+
+      sessionSummaryModal: document.getElementById('sessionSummaryModal'),
+      summaryModalBadge: document.getElementById('summaryModalBadge'),
+      summaryModalTitle: document.getElementById('summaryModalTitle'),
+      summaryModalMeta: document.getElementById('summaryModalMeta'),
+      summaryEvalGrade: document.getElementById('summaryEvalGrade'),
+      summaryEvalHeadline: document.getElementById('summaryEvalHeadline'),
+      summaryEvalAdvice: document.getElementById('summaryEvalAdvice'),
+      summaryTotalsPill: document.getElementById('summaryTotalsPill'),
+      summaryBreakdownList: document.getElementById('summaryBreakdownList'),
+      summaryDateInput: document.getElementById('summaryDateInput'),
+      conditionChoiceBtns: Array.from(document.querySelectorAll('.condition-choice-btn')),
+      discardSummaryBtn: document.getElementById('discardSummaryBtn'),
+      saveSummaryLogBtn: document.getElementById('saveSummaryLogBtn'),
+
+      archiveDetailModal: document.getElementById('archiveDetailModal'),
+      detailDateLabel: document.getElementById('detailDateLabel'),
+      detailTitleLabel: document.getElementById('detailTitleLabel'),
+      detailEvalBadge: document.getElementById('detailEvalBadge'),
+      detailEvalText: document.getElementById('detailEvalText'),
+      detailConditionLabel: document.getElementById('detailConditionLabel'),
+      detailBreakdownList: document.getElementById('detailBreakdownList'),
+      deleteArchiveItemBtn: document.getElementById('deleteArchiveItemBtn'),
+      closeDetailModalBtn: document.getElementById('closeDetailModalBtn'),
+      closeDetailOkBtn: document.getElementById('closeDetailOkBtn')
     };
 
-    let bannerTimeoutId = null;
-
+    /**
+     * localStorage 永続化
+     */
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -976,7 +1290,78 @@
     }
 
     /**
-     * 飲み会時間（分）の整形（例: 120分 (2時間)）
+     * Web Audio API による穏やかなチャイム再生
+     */
+    function playChimeSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const notes = [659.25, 880]; // E5 -> A5
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.36);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.38);
+        });
+      } catch (_) {
+        // 音声ブロック時は無視
+      }
+    }
+
+    /**
+     * 画面内アラートバナー表示
+     */
+    function showAlertBanner(tag, title, body) {
+      dom.alertBannerTag.textContent = tag;
+      dom.alertBannerTitle.textContent = title;
+      dom.alertBannerBody.textContent = body;
+      dom.alertBanner.classList.remove('hidden');
+
+      if (bannerTimeoutId) {
+        clearTimeout(bannerTimeoutId);
+      }
+      bannerTimeoutId = setTimeout(() => {
+        dom.alertBanner.classList.add('hidden');
+      }, 6500);
+    }
+
+    /**
+     * ステルスモード反映付きの通知出力
+     */
+    function emitNotification(eventKey, normalTitle, normalBody, normalTag = '通知') {
+      const disguised = STEALTH_NOTIFICATIONS[eventKey];
+      const title = state.stealthMode && disguised ? disguised.title : normalTitle;
+      const body = state.stealthMode && disguised ? disguised.body : normalBody;
+      const tag = state.stealthMode ? '業務連絡' : normalTag;
+
+      playChimeSound();
+      showAlertBanner(tag, title, body);
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body });
+        } catch (_) {
+          // ブラウザ制限時は画面内バナーで代替
+        }
+      }
+    }
+
+    /**
+     * 時間・日付整形ヘルパー
      */
     function formatDurationLabel(mins) {
       if (mins % 60 === 0) {
@@ -984,18 +1369,25 @@
       }
       const hours = Math.floor(mins / 60);
       const rem = mins % 60;
-      if (hours > 0) {
-        return `${mins}分 (${hours}時間${rem}分)`;
-      }
-      return `${mins}分`;
+      return hours > 0 ? `${mins}分 (${hours}時間${rem}分)` : `${mins}分`;
     }
 
-    /**
-     * 1杯あたりの目安時間（分・秒）
-     */
+    function formatClockHHMMFromDate(dateObj) {
+      return `${String(dateObj.getHours()).padStart(2, '0')}:${String(dateObj.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function updateStartEndTimeEstimates() {
+      const baseDate =
+        state.screen === 'session' && state.sessionStartEpochMs
+          ? new Date(state.sessionStartEpochMs)
+          : new Date();
+      const endDate = new Date(baseDate.getTime() + Number(state.durationMinutes || 120) * 60 * 1000);
+      dom.startTimeEstimate.textContent = formatClockHHMMFromDate(baseDate);
+      dom.endTimeEstimate.textContent = formatClockHHMMFromDate(endDate);
+    }
+
     function getMinutesPerDrink() {
-      const mins = Math.max(1, Math.round(state.durationMinutes / Math.max(1, state.goalDrinks)));
-      return mins;
+      return Math.max(1, Math.round(state.durationMinutes / Math.max(1, state.goalDrinks)));
     }
 
     function getTargetSecondsForRound() {
@@ -1011,122 +1403,148 @@
     }
 
     function formatNowHHMM() {
+      return formatClockHHMMFromDate(new Date());
+    }
+
+    function getTodayISO() {
       const d = new Date();
-      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function formatGrams(val) {
+      const num = Number(val || 0);
+      return Number.isInteger(num) ? String(num) : num.toFixed(1);
     }
 
     /**
-     * Web Audio API による穏やかなチャイム音
+     * 履歴配列から「何を何杯飲んだか」の内訳を集計する
      */
-    function playGentleChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const notes = [523.25, 659.25];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
-
-          gain.gain.setValueAtTime(0.0001, ctx.currentTime + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + idx * 0.16 + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.16 + 0.45);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.16);
-          osc.stop(ctx.currentTime + idx * 0.16 + 0.48);
-        });
-      } catch (_) {
-        // 音声再生ブロック時は無視
-      }
-    }
-
-    /**
-     * 画面内バナー＆ブラウザ通知
-     */
-    function showAlertBanner(badgeText, title, body) {
-      dom.alertBannerTag.textContent = badgeText;
-      dom.alertBannerTitle.textContent = title;
-      dom.alertBannerBody.textContent = body;
-      dom.alertBanner.classList.remove('hidden');
-
-      if (bannerTimeoutId) clearTimeout(bannerTimeoutId);
-      bannerTimeoutId = setTimeout(() => {
-        dom.alertBanner.classList.add('hidden');
-      }, 6500);
-    }
-
-    function emitNotification(stealthKey, plainTitle, plainBody, badgePlain = '通知') {
-      playGentleChime();
-
-      if (state.stealthMode) {
-        const s = STEALTH_NOTIFICATIONS[stealthKey] || {
-          title: '業務連絡: 定時確認です',
-          body: 'スケジュールと進捗を確認してください。'
-        };
-        showAlertBanner('連絡', s.title, s.body);
-        if ('Notification' in window && Notification.permission === 'granted') {
-          try {
-            new Notification(s.title, { body: s.body, silent: false });
-          } catch (_) {}
+    function buildDrinkBreakdown(historyItems) {
+      const map = new Map();
+      (historyItems || []).forEach((item) => {
+        const key = `${item.type}::${item.title}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            type: item.type,
+            title: item.title,
+            emoji: item.emoji || (item.type === 'water' ? '💧' : '🍺'),
+            count: 0,
+            totalGrams: 0
+          });
         }
-        return;
-      }
-
-      showAlertBanner(badgePlain, plainTitle, plainBody);
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification(plainTitle, { body: plainBody, silent: false });
-        } catch (_) {}
-      }
+        const entry = map.get(key);
+        entry.count += 1;
+        entry.totalGrams = Number((entry.totalGrams + (Number(item.grams) || 0)).toFixed(1));
+      });
+      return Array.from(map.values());
     }
 
     /**
-     * ほろ酔いライン・純アルコール段階判定
+     * 飲み方の総合評価を算出する
      */
-    function getAlcoholStatus(grams) {
-      if (state.stealthMode) {
-        if (grams >= 60) return { label: '上限到達 (60g+)', colorClass: 'text-rose-400', dotClass: 'bg-rose-400', barClass: 'bg-rose-500' };
-        if (grams >= 40) return { label: '調整推奨 (40g+)', colorClass: 'text-orange-400', dotClass: 'bg-orange-400', barClass: 'bg-orange-400' };
-        if (grams >= 20) return { label: '基準到達 (20g+)', colorClass: 'text-amber-300', dotClass: 'bg-amber-400', barClass: 'bg-amber-400' };
-        return { label: '通常範囲', colorClass: 'text-emerald-400', dotClass: 'bg-emerald-400', barClass: 'bg-emerald-400' };
+    function evaluateDrinkingSession(sessionData) {
+      const drinks = sessionData.currentDrinks || 0;
+      const goal = Math.max(1, sessionData.goalDrinks || 4);
+      const water = sessionData.waterCount || 0;
+      const grams = Number(sessionData.pureAlcoholGrams || 0);
+      const earlyCount = (sessionData.history || []).filter(
+        (h) => h.type === 'alcohol' && String(h.note || '').includes('早めペース')
+      ).length;
+
+      if (drinks === 0) {
+        return {
+          grade: 'ノンアル・節度あり',
+          gradeClass: 'bg-sky-500/15 text-sky-300',
+          headline: 'お酒を控えめで終えられました',
+          advice: '飲酒なしで過ごせたため、翌日の体調への負担はありません。水分補給も意識できています。'
+        };
       }
 
-      if (grams >= 60) {
+      const overGoal = drinks > goal;
+      const highAlcohol = grams >= 60;
+      const moderateHighAlcohol = grams >= 40 && grams < 60;
+      const lacksWater = drinks >= 2 && water === 0;
+
+      if (highAlcohol || (overGoal && earlyCount >= 2)) {
         return {
-          label: '限界ライン',
-          colorClass: 'text-rose-400',
-          dotClass: 'bg-rose-400',
-          barClass: 'bg-rose-500'
+          grade: 'ペース要注意',
+          gradeClass: 'bg-rose-500/15 text-rose-300',
+          headline: `純アルコール${formatGrams(grams)}g・目標${goal}杯に対し${drinks}杯のペースでした`,
+          advice: '量やペースがやや早めでした。次回は2杯ごとにチェイサーを挟み、限界ライン（60g）手前でペースを落とすのがおすすめです。'
         };
       }
-      if (grams >= 40) {
+
+      if (overGoal || moderateHighAlcohol || lacksWater || earlyCount >= 1) {
+        const hints = [];
+        if (overGoal) hints.push(`目標${goal}杯より${drinks - goal}杯多め`);
+        if (earlyCount >= 1) hints.push(`早め記録${earlyCount}回`);
+        if (lacksWater) hints.push('お水の記録が0回');
+        if (moderateHighAlcohol) hints.push(`純アルコール${formatGrams(grams)}g（40g超）`);
+
         return {
-          label: '注意・飲み過ぎライン',
-          colorClass: 'text-orange-400',
-          dotClass: 'bg-orange-400',
-          barClass: 'bg-orange-400'
+          grade: 'あと一歩で理想ペース',
+          gradeClass: 'bg-amber-500/15 text-amber-300',
+          headline: `おおむね楽しめましたが、調整ポイント（${hints.join('・')}）があります`,
+          advice: 'ほろ酔いライン（20g〜40g）を意識しつつ、間にチェイサーを挟むと翌朝がさらに楽になります。'
         };
       }
-      if (grams >= 20) {
-        return {
-          label: 'ほろ酔いライン',
-          colorClass: 'text-amber-300',
-          dotClass: 'bg-amber-400',
-          barClass: 'bg-amber-400'
-        };
-      }
+
       return {
-        label: '爽快・ほろ酔い初期',
-        colorClass: 'text-emerald-400',
-        dotClass: 'bg-emerald-400',
-        barClass: 'bg-emerald-400'
+        grade: '理想的なペース',
+        gradeClass: 'bg-emerald-500/15 text-emerald-300',
+        headline: `目標${goal}杯以内に収まり、純アルコール${formatGrams(grams)}gで安定していました`,
+        advice: '時間配分とお水・ペースのバランスが良好です。この感覚を自分の心地よい目安として覚えておきましょう。'
       };
     }
 
+    /**
+     * 過去の体調確認ログから「自分の限界」を計算する
+     */
+    function computePersonalLimitSummary(logs) {
+      const withCondition = (logs || []).filter((l) => l.condition && CONDITION_META[l.condition]);
+      if (withCondition.length === 0) {
+        return {
+          valueText: 'まだデータがありません',
+          shortLimitText: null,
+          detailText: '飲み会終了時の「体調確認」を記録すると、つらくなりやすい純アルコール量の目安が自動更新されます。'
+        };
+      }
+
+      const uncomfortableLogs = withCondition.filter((l) => CONDITION_META[l.condition].isOverLimit);
+      const comfortableLogs = withCondition.filter((l) => !CONDITION_META[l.condition].isOverLimit);
+
+      if (uncomfortableLogs.length > 0) {
+        const minUncomfortableGrams = Math.min(
+          ...uncomfortableLogs.map((l) => Number(l.pureAlcoholGrams) || 0)
+        );
+        const avgUncomfortableGrams = Math.round(
+          uncomfortableLogs.reduce((acc, l) => acc + (Number(l.pureAlcoholGrams) || 0), 0) /
+          uncomfortableLogs.length
+        );
+
+        return {
+          valueText: `約${avgUncomfortableGrams}g前後から注意（最少 ${formatGrams(minUncomfortableGrams)}g）`,
+          shortLimitText: `${avgUncomfortableGrams}g`,
+          detailText: `「飲み過ぎた・しんどい」と記録した${uncomfortableLogs.length}回の実績に基づく目安です。この数値の手前でストップするのが安全です。`
+        };
+      }
+
+      const maxComfortableGrams = Math.max(
+        ...comfortableLogs.map((l) => Number(l.pureAlcoholGrams) || 0)
+      );
+      return {
+        valueText: `${formatGrams(maxComfortableGrams)}gまで問題なし実績あり`,
+        shortLimitText: null,
+        detailText: `これまで記録した${comfortableLogs.length}回は大きな不調なく終えています。無理のない範囲で上限を確認していきましょう。`
+      };
+    }
+
+    /**
+     * 純アルコール量の閾値通知
+     */
     function checkAlcoholThresholds() {
       const g = state.pureAlcoholGrams;
       if (g >= 60 && !state.notifiedLimit60g) {
@@ -1166,7 +1584,6 @@
 
       const now = new Date();
       const trainDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
-      // 夕方以降に深夜帯（0〜5時）の終電を指定した場合は翌日扱い
       if (hh < 6 && now.getHours() >= 15) {
         trainDate.setDate(trainDate.getDate() + 1);
       }
@@ -1217,20 +1634,210 @@
     }
 
     function endPartySession() {
+      const breakdown = buildDrinkBreakdown(state.history);
+      const sessionSnapshot = {
+        date: getTodayISO(),
+        endedAt: formatNowHHMM(),
+        durationMinutes: state.durationMinutes,
+        goalDrinks: state.goalDrinks,
+        currentDrinks: state.currentDrinks,
+        waterCount: state.waterCount,
+        pureAlcoholGrams: state.pureAlcoholGrams,
+        history: [...state.history],
+        breakdown
+      };
+      const evaluation = evaluateDrinkingSession(sessionSnapshot);
+
+      draftSummary = {
+        ...sessionSnapshot,
+        evaluation,
+        condition:
+          state.pureAlcoholGrams >= 60
+            ? 'sick'
+            : state.pureAlcoholGrams >= 40
+            ? 'heavy'
+            : state.pureAlcoholGrams >= 20
+            ? 'tipsy'
+            : 'fine'
+      };
+
+      closeDrinkModal();
+      closeEarlyPaceModal();
+      closeChaserModal();
+      openSessionSummaryModal();
+    }
+
+    function openSessionSummaryModal() {
+      if (!draftSummary) return;
+      const s = draftSummary;
+      const ev = s.evaluation;
+
+      dom.summaryModalBadge.textContent = state.stealthMode ? 'セッション完了レポート' : '飲み会レポート';
+      dom.summaryModalTitle.textContent = state.stealthMode
+        ? '本日の進行評価と記録まとめ'
+        : '飲み方の評価と記録まとめ';
+      dom.summaryModalMeta.textContent = `${s.date} ${s.endedAt} 終了 · 設定 ${s.durationMinutes}分 / 目標 ${s.goalDrinks}杯`;
+
+      dom.summaryEvalGrade.className = `rounded-full px-2.5 py-0.5 text-xs font-extrabold ${ev.gradeClass}`;
+      dom.summaryEvalGrade.textContent = ev.grade;
+      dom.summaryEvalHeadline.textContent = ev.headline;
+      dom.summaryEvalAdvice.textContent = ev.advice;
+
+      dom.summaryTotalsPill.textContent = `お酒 ${s.currentDrinks}杯 · お水 ${s.waterCount}杯 · 純アル ${formatGrams(s.pureAlcoholGrams)}g`;
+
+      if (!s.breakdown || s.breakdown.length === 0) {
+        dom.summaryBreakdownList.innerHTML = '<p class="py-2 text-slate-500">飲酒・水分記録はありません</p>';
+      } else {
+        dom.summaryBreakdownList.innerHTML = s.breakdown
+          .map(
+            (b) => `
+            <div class="flex items-center justify-between gap-2 py-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-base">${b.emoji}</span>
+                <span class="truncate font-bold text-slate-100">${b.title}</span>
+              </div>
+              <div class="tabular-nums shrink-0 text-right font-bold">
+                <span class="text-amber-300">${b.count}杯</span>
+                <span class="ml-2 text-[11px] text-slate-400">(${formatGrams(b.totalGrams)}g)</span>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      dom.summaryDateInput.value = s.date || getTodayISO();
+      renderConditionSelection(s.condition);
+
+      dom.sessionSummaryModal.classList.remove('hidden');
+      dom.sessionSummaryModal.classList.add('flex');
+    }
+
+    function renderConditionSelection(selectedCond) {
+      dom.conditionChoiceBtns.forEach((btn) => {
+        const active = btn.dataset.condition === selectedCond;
+        if (active) {
+          btn.className =
+            'condition-choice-btn rounded-2xl border border-amber-400 bg-amber-500/15 p-3 text-left transition ring-1 ring-amber-400/50';
+        } else {
+          btn.className =
+            'condition-choice-btn rounded-2xl border border-slate-700/80 bg-slate-900/90 p-3 text-left transition hover:border-slate-500';
+        }
+      });
+    }
+
+    function closeSessionSummaryModal() {
+      dom.sessionSummaryModal.classList.add('hidden');
+      dom.sessionSummaryModal.classList.remove('flex');
+    }
+
+    function finalizeAndSaveSummaryLog() {
+      if (!draftSummary) return;
+      const chosenDate = dom.summaryDateInput.value || getTodayISO();
+      const newLogEntry = {
+        id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        date: chosenDate,
+        endedAt: draftSummary.endedAt,
+        durationMinutes: draftSummary.durationMinutes,
+        goalDrinks: draftSummary.goalDrinks,
+        currentDrinks: draftSummary.currentDrinks,
+        waterCount: draftSummary.waterCount,
+        pureAlcoholGrams: draftSummary.pureAlcoholGrams,
+        breakdown: draftSummary.breakdown,
+        history: draftSummary.history,
+        evaluation: draftSummary.evaluation,
+        condition: draftSummary.condition
+      };
+
+      state.sessionLogs.unshift(newLogEntry);
+      state.selectedLogDate = chosenDate;
+      state.showAllLogs = false;
+
+      state.screen = 'setup';
+      state.sessionStartEpochMs = null;
+      state.roundElapsedSeconds = 0;
+      state.extraWaitSeconds = 0;
+      state.currentDrinks = 0;
+      state.consecutiveAlcoholDrinks = 0;
+      state.waterCount = 0;
+      state.pureAlcoholGrams = 0;
+      state.pendingDrinkId = null;
+      state.history = [];
+      draftSummary = null;
+
+      closeSessionSummaryModal();
+      saveState();
+      renderAll();
+      showAlertBanner('保存完了', '飲み会ログを保存しました', `${chosenDate} のログと体調確認を記録しました。`);
+    }
+
+    function discardSummaryAndReturnSetup() {
       state.screen = 'setup';
       state.sessionStartEpochMs = null;
       state.roundElapsedSeconds = 0;
       state.extraWaitSeconds = 0;
       state.pendingDrinkId = null;
-      closeDrinkModal();
-      closeEarlyPaceModal();
-      closeChaserModal();
+      draftSummary = null;
+      closeSessionSummaryModal();
       saveState();
       renderAll();
     }
 
+    function openArchiveDetailModal(logId) {
+      const log = (state.sessionLogs || []).find((item) => item.id === logId);
+      if (!log) return;
+      activeDetailLogId = logId;
+
+      dom.detailDateLabel.textContent = `${log.date} · ${log.endedAt || ''} 終了`;
+      dom.detailTitleLabel.textContent = `お酒 ${log.currentDrinks}杯 / お水 ${log.waterCount}杯 (純アル ${formatGrams(log.pureAlcoholGrams)}g)`;
+
+      const ev = log.evaluation || evaluateDrinkingSession(log);
+      dom.detailEvalBadge.className = `font-bold ${
+        ev.gradeClass.split(' ').find((c) => c.startsWith('text-')) || 'text-emerald-300'
+      }`;
+      dom.detailEvalBadge.textContent = ev.grade;
+      dom.detailEvalText.textContent = `${ev.headline} — ${ev.advice}`;
+
+      const condMeta = CONDITION_META[log.condition] || { label: '未記録', badgeClass: 'text-slate-300' };
+      dom.detailConditionLabel.className = `font-bold ${condMeta.badgeClass}`;
+      dom.detailConditionLabel.textContent = condMeta.label;
+
+      const breakdown = log.breakdown && log.breakdown.length > 0 ? log.breakdown : buildDrinkBreakdown(log.history);
+      if (!breakdown || breakdown.length === 0) {
+        dom.detailBreakdownList.innerHTML = '<p class="py-2 text-slate-500">内訳データなし</p>';
+      } else {
+        dom.detailBreakdownList.innerHTML = breakdown
+          .map(
+            (b) => `
+            <div class="flex items-center justify-between gap-2 py-2">
+              <span class="font-bold text-slate-100">${b.emoji} ${b.title}</span>
+              <span class="tabular-nums font-bold text-amber-300">${b.count}杯 (${formatGrams(b.totalGrams)}g)</span>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      dom.archiveDetailModal.classList.remove('hidden');
+      dom.archiveDetailModal.classList.add('flex');
+    }
+
+    function closeArchiveDetailModal() {
+      activeDetailLogId = null;
+      dom.archiveDetailModal.classList.add('hidden');
+      dom.archiveDetailModal.classList.remove('flex');
+    }
+
+    function deleteActiveArchiveItem() {
+      if (!activeDetailLogId) return;
+      state.sessionLogs = (state.sessionLogs || []).filter((item) => item.id !== activeDetailLogId);
+      closeArchiveDetailModal();
+      saveState();
+      renderSetupScreen();
+    }
+
     /**
-     * ドリンク選択モーダル操作
+     * モーダル操作（ドリンク選択・ペース警告・チェイサー・ガイド）
      */
     function openDrinkModal() {
       dom.drinkModal.classList.remove('hidden');
@@ -1242,9 +1849,6 @@
       dom.drinkModal.classList.remove('flex');
     }
 
-    /**
-     * 「ペース早いよ！」警告モーダル操作
-     */
     function openEarlyPaceModal(drinkId, remainingSec) {
       state.pendingDrinkId = drinkId;
       const drink = DRINKS[drinkId];
@@ -1253,11 +1857,14 @@
       if (state.stealthMode) {
         dom.earlyModalBadge.textContent = '進行確認';
         dom.earlyModalTitle.textContent = '予定枠より早い進行です';
-        dom.earlyModalBody.textContent = '次の確認枠まで時間が残っています。待機するか、水分補給を挟むことを推奨します。';
+        dom.earlyModalBody.textContent =
+          '次の確認枠まで時間が残っています。待機するか、水分補給を挟むことを推奨します。';
       } else {
         dom.earlyModalBadge.textContent = 'ペース早いよ！';
         dom.earlyModalTitle.textContent = `${drink ? drink.name : '次の1杯'}のペースが早めです`;
-        dom.earlyModalBody.textContent = `1杯あたりの目安時間がまだ ${formatClockMMSS(remainingSec)} 残っています。あと15分待つか、お水飲んで時間稼ぎすると最後まで楽に楽しめます。`;
+        dom.earlyModalBody.textContent = `1杯あたりの目安時間がまだ ${formatClockMMSS(
+          remainingSec
+        )} 残っています。あと15分待つか、お水飲んで時間稼ぎすると最後まで楽に楽しめます。`;
       }
 
       emitNotification(
@@ -1276,9 +1883,6 @@
       dom.earlyPaceModal.classList.remove('flex');
     }
 
-    /**
-     * チェイサー割り込みモーダル操作（お酒2杯連続後）
-     */
     function openChaserModal() {
       if (state.stealthMode) {
         dom.chaserModalBadge.textContent = '休憩リマインド';
@@ -1287,7 +1891,8 @@
       } else {
         dom.chaserModalBadge.textContent = 'チェイサータイム';
         dom.chaserModalTitle.textContent = 'お酒が2杯連続しました。お水を挟みましょう';
-        dom.chaserModalBody.textContent = '2杯続けてお酒を記録しました。お水やソフトドリンクを挟むと悪酔い防止につながります。お水を記録すると連続飲酒カウントがリセットされます。';
+        dom.chaserModalBody.textContent =
+          '2杯続けてお酒を記録しました。お水やソフトドリンクを挟むと悪酔い防止につながります。お水を記録すると連続飲酒カウントがリセットされます。';
       }
 
       emitNotification(
@@ -1306,8 +1911,18 @@
       dom.chaserModal.classList.remove('flex');
     }
 
+    function openGuideModal() {
+      dom.guideModal.classList.remove('hidden');
+      dom.guideModal.classList.add('flex');
+    }
+
+    function closeGuideModal() {
+      dom.guideModal.classList.add('hidden');
+      dom.guideModal.classList.remove('flex');
+    }
+
     /**
-     * ドリンク選択時の処理（予定時間より前なら警告モーダルを表示）
+     * ドリンク記録・お水記録
      */
     function handleSelectDrink(drinkId) {
       const drink = DRINKS[drinkId];
@@ -1317,7 +1932,6 @@
       const targetSec = getTargetSecondsForRound();
       const remainingSec = targetSec - state.roundElapsedSeconds;
 
-      // 目標時間より前に記録しようとした場合（20秒以上の余裕がある場合）はペース警告
       if (remainingSec > 20) {
         openEarlyPaceModal(drinkId, remainingSec);
         return;
@@ -1326,9 +1940,6 @@
       commitAlcoholDrink(drinkId, false);
     }
 
-    /**
-     * お酒1杯の確定記録
-     */
     function commitAlcoholDrink(drinkId, wasEarly) {
       const drink = DRINKS[drinkId];
       if (!drink) return;
@@ -1361,7 +1972,6 @@
 
       checkAlcoholThresholds();
 
-      // お酒2杯連続でお水割り込み通知
       if (state.consecutiveAlcoholDrinks >= 2) {
         openChaserModal();
       }
@@ -1370,9 +1980,6 @@
       renderAll();
     }
 
-    /**
-     * お水・チェイサーの記録（連続飲酒カウントをリセット）
-     */
     function commitWaterRecord(sourceLabel = 'チェイサー') {
       state.waterCount += 1;
       state.consecutiveAlcoholDrinks = 0;
@@ -1392,38 +1999,28 @@
     }
 
     /**
-     * ガイドモーダル開閉
-     */
-    function openGuideModal() {
-      dom.guideModal.classList.remove('hidden');
-      dom.guideModal.classList.add('flex');
-    }
-
-    function closeGuideModal() {
-      dom.guideModal.classList.add('hidden');
-      dom.guideModal.classList.remove('flex');
-    }
-
-    /**
-     * 画面全体の描画更新
+     * 設定画面の描画更新
      */
     function renderSetupScreen() {
       const mins = Number(state.durationMinutes) || 120;
       dom.durationSlider.value = String(mins);
       dom.durationReadout.textContent = formatDurationLabel(mins);
+      updateStartEndTimeEstimates();
 
       dom.presetChips.forEach((chip) => {
         const val = Number(chip.dataset.preset);
         const active = val === mins;
         if (active) {
-          chip.className = 'preset-chip rounded-xl border border-amber-500/80 bg-amber-500/15 py-2 text-xs font-bold text-amber-300 transition';
+          chip.className =
+            'preset-chip rounded-xl border border-amber-500/80 bg-amber-500/15 py-2 text-xs font-bold text-amber-300 transition';
         } else {
-          chip.className = 'preset-chip rounded-xl border border-slate-700/80 bg-slate-900/90 py-2 text-xs font-bold text-slate-300 transition hover:border-slate-500';
+          chip.className =
+            'preset-chip rounded-xl border border-slate-700/80 bg-slate-900/90 py-2 text-xs font-bold text-slate-300 transition hover:border-slate-500';
         }
       });
 
       dom.goalCountReadout.textContent = `${state.goalDrinks}杯`;
-      dom.perDrinkValue.textContent = `${getMinutesPerDrink()}分 / 1杯`;
+      dom.perDrinkValue.textContent = `${getMinutesPerDrink()}分 / ${state.stealthMode ? '1枠' : '1杯'}`;
 
       dom.lastTrainTimeInput.value = state.lastTrainTime || '';
       if (state.lastTrainTime) {
@@ -1446,7 +2043,6 @@
         dom.durationLabel.textContent = '対象時間帯の長さ';
         dom.goalLabel.textContent = '予定確認枠数';
         dom.perDrinkCaption.textContent = '1枠あたりの確認間隔';
-        dom.perDrinkValue.textContent = `${getMinutesPerDrink()}分 / 1枠`;
         dom.lastTrainLabel.textContent = '帰路・移動時刻 (任意)';
         dom.lastTrainHelper.textContent = '設定すると15分前に確認リマインドを表示';
         dom.chimeCardTitle.textContent = '連絡音と表示の確認';
@@ -1466,31 +2062,122 @@
         dom.durationLabel.textContent = '飲み会の時間';
         dom.goalLabel.textContent = '目標の最大杯数 (お酒)';
         dom.perDrinkCaption.textContent = '1杯あたりの目安時間';
-        dom.perDrinkValue.textContent = `${getMinutesPerDrink()}分 / 1杯`;
         dom.lastTrainLabel.textContent = '終電時刻 (任意)';
         dom.lastTrainHelper.textContent = '設定すると15分前に帰る準備をお知らせ';
         dom.chimeCardTitle.textContent = '通知とチャイムの確認';
         dom.chimeStatusText.textContent = '画面内アラートとチャイム音でお知らせします';
         dom.startPartyBtnText.textContent = '飲み会をスタートする';
       }
+
+      // 日付別ログ＆自分の限界目安描画
+      const logs = Array.isArray(state.sessionLogs) ? state.sessionLogs : [];
+      dom.archiveTotalBadge.textContent = `保存 ${logs.length}件`;
+
+      const limitInfo = computePersonalLimitSummary(logs);
+      dom.personalLimitValue.textContent = limitInfo.valueText;
+      dom.personalLimitDetail.textContent = limitInfo.detailText;
+
+      if (!state.selectedLogDate) {
+        state.selectedLogDate = getTodayISO();
+      }
+      dom.logDateFilterInput.value = state.selectedLogDate;
+
+      if (state.showAllLogs) {
+        dom.logShowAllBtn.className =
+          'rounded-xl border border-amber-500/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-300 transition hover:bg-amber-500/25';
+      } else {
+        dom.logShowAllBtn.className =
+          'rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-300 transition hover:border-slate-500 hover:bg-slate-800';
+      }
+
+      const filteredLogs = state.showAllLogs
+        ? logs
+        : logs.filter((item) => item.date === state.selectedLogDate);
+
+      if (filteredLogs.length === 0) {
+        const emptyMsg = state.showAllLogs
+          ? 'まだ保存された飲み会ログがありません'
+          : `${state.selectedLogDate} の飲み会ログはありません`;
+        dom.archiveListContainer.innerHTML = `<p class="py-5 text-center text-xs text-slate-500">${emptyMsg}</p>`;
+      } else {
+        dom.archiveListContainer.innerHTML = filteredLogs
+          .map((item) => {
+            const cond = CONDITION_META[item.condition] || { label: '体調未記録', badgeClass: 'text-slate-400' };
+            const ev = item.evaluation || evaluateDrinkingSession(item);
+            const breakdownText =
+              (item.breakdown || []).map((b) => `${b.title} ${b.count}杯`).join('・') ||
+              `お酒 ${item.currentDrinks}杯`;
+
+            return `
+              <button
+                type="button"
+                data-log-id="${item.id}"
+                class="archive-row-btn flex w-full items-center justify-between gap-3 py-3.5 text-left transition hover:bg-slate-900/50 rounded-xl px-1"
+              >
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="tabular-nums text-xs font-extrabold text-amber-300">${item.date}</span>
+                    <span class="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-200">${ev.grade}</span>
+                    <span class="text-[11px] font-bold ${cond.badgeClass}">${cond.label}</span>
+                  </div>
+                  <p class="truncate text-xs font-bold text-slate-100">${breakdownText}</p>
+                  <p class="tabular-nums text-[11px] text-slate-400">
+                    純アルコール ${formatGrams(item.pureAlcoholGrams)}g · お水 ${item.waterCount || 0}杯 · 目標 ${item.goalDrinks}杯
+                  </p>
+                </div>
+                <span class="shrink-0 text-xs font-bold text-slate-400">詳細 →</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        Array.from(dom.archiveListContainer.querySelectorAll('.archive-row-btn')).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openArchiveDetailModal(btn.dataset.logId);
+          });
+        });
+      }
     }
 
+    /**
+     * 進行画面の描画更新
+     */
     function renderSessionScreen() {
       const totalPartySeconds = Math.max(60, state.durationMinutes * 60);
       const elapsedTotalSec = state.sessionStartEpochMs
         ? Math.max(0, Math.floor((Date.now() - state.sessionStartEpochMs) / 1000))
         : 0;
-      const remainingPartyMins = Math.max(0, Math.ceil((totalPartySeconds - elapsedTotalSec) / 60));
+      const overallRemainingMin = Math.max(0, Math.ceil((totalPartySeconds - elapsedTotalSec) / 60));
 
-      dom.overallRemainingText.textContent = state.stealthMode
-        ? `全体残り: ${remainingPartyMins}分`
-        : `全体残り: ${remainingPartyMins}分`;
+      if (state.stealthMode) {
+        dom.brandBadge.textContent = '📋';
+        dom.headerTitle.textContent = 'Work Schedule Guard';
+        dom.headerSubtitle.textContent = '定時進行・タイムスケジュール管理';
+        dom.overallRemainingText.textContent = `対象枠残り: ${overallRemainingMin}分`;
+        dom.cupStatTitle.textContent = '完了枠数 / 予定';
+        dom.alcoholStatTitle.textContent = '累計スコア';
+        dom.drunkMeterLabel.textContent = '進行レベルメーター';
+        dom.nextDrinkBtnText.textContent = '次の枠を記録する';
+        dom.recordWaterBtnText.textContent = '休憩を記録 (+0)';
+        dom.endPartyBtnText.textContent = 'スケジュールを終了する';
+        dom.historyHeading.textContent = '本日の記録ログ';
+      } else {
+        dom.brandBadge.textContent = '🍺';
+        dom.headerTitle.textContent = 'Nomisugi Guard';
+        dom.headerSubtitle.textContent = 'スマート飲み会ペース配分';
+        dom.overallRemainingText.textContent = `全体残り: ${overallRemainingMin}分`;
+        dom.cupStatTitle.textContent = '現在の杯数 / 目標';
+        dom.alcoholStatTitle.textContent = '純アルコール量';
+        dom.drunkMeterLabel.textContent = '酔いレベルメーター（ほろ酔い20g〜）';
+        dom.nextDrinkBtnText.textContent = '次の1杯を飲む (記録する)';
+        dom.recordWaterBtnText.textContent = 'お水を記録 (+0g)';
+        dom.endPartyBtnText.textContent = '飲み会を終了する';
+        dom.historyHeading.textContent = '今日のドリンク履歴';
+      }
 
       if (state.lastTrainTime) {
         dom.lastTrainSessionBadge.classList.remove('hidden');
-        dom.lastTrainSessionBadge.textContent = state.stealthMode
-          ? `移動目安 ${state.lastTrainTime}`
-          : `終電 ${state.lastTrainTime}`;
+        dom.lastTrainSessionBadge.textContent = `${state.stealthMode ? '移動予定' : '終電'} ${state.lastTrainTime}`;
       } else {
         dom.lastTrainSessionBadge.classList.add('hidden');
       }
@@ -1499,111 +2186,103 @@
       const remainingRoundSec = Math.max(0, targetSec - state.roundElapsedSeconds);
       const isDue = state.roundElapsedSeconds >= targetSec;
 
-      // 円形リングの進行計算（半径96 => 2 * pi * 96 ≒ 603.19）
-      const circumference = 2 * Math.PI * 96;
+      dom.timerRingCircle.style.strokeDasharray = String(RING_CIRCUMFERENCE);
       const progressRatio = Math.min(1, state.roundElapsedSeconds / Math.max(1, targetSec));
-      const dashOffset = circumference * (1 - progressRatio);
-      dom.timerRingCircle.style.strokeDasharray = String(circumference);
+      const dashOffset = RING_CIRCUMFERENCE * (1 - progressRatio);
       dom.timerRingCircle.style.strokeDashoffset = String(dashOffset);
 
       dom.ringCountdownText.textContent = formatClockMMSS(remainingRoundSec);
 
       if (isDue) {
         dom.timerRingCircle.setAttribute('stroke', '#34d399');
-        dom.ringStatusLabel.className = 'text-xs font-bold tracking-wide text-emerald-400';
+        dom.ringStatusLabel.className = 'text-xs font-bold text-emerald-400';
         dom.ringStatusLabel.textContent = state.stealthMode
-          ? '次の確認枠の時間になりました'
+          ? '次の確認枠の時間です'
           : '次の1杯の目安時間になりました';
         dom.ringHelperText.textContent = state.stealthMode
-          ? '必要に応じて次の記録を行ってください'
-          : 'ペースを守れています。必要ならお水もどうぞ!';
+          ? '必要に応じて次の枠を記録してください'
+          : 'ペースは良好です。無理のない範囲で楽しみましょう';
       } else {
         dom.timerRingCircle.setAttribute('stroke', '#f59e0b');
-        dom.ringStatusLabel.className = 'text-xs font-bold tracking-wide text-amber-400';
+        dom.ringStatusLabel.className = 'text-xs font-bold text-amber-400';
         dom.ringStatusLabel.textContent = state.stealthMode
-          ? '次の確認枠まで待機中'
+          ? '次の確認枠まで進行中'
           : '次の1杯までペース調整中';
         dom.ringHelperText.textContent = state.stealthMode
-          ? '定時スケジュール通りに進行中'
-          : 'ゆっくり会話を楽しもう!';
+          ? '定時ペースで進行しています'
+          : 'ゆっくり会話を楽しみましょう';
       }
 
-      // 杯数・お水カード
-      dom.cupStatTitle.textContent = state.stealthMode ? '完了枠数 / 予定' : '現在の杯数 / 目標';
       dom.currentDrinksNum.textContent = String(state.currentDrinks);
       dom.targetDrinksNum.textContent = String(state.goalDrinks);
-      dom.waterStatSub.innerHTML = state.stealthMode
-        ? `💧 水分記録: <span id="currentWaterNum">${state.waterCount}</span>回`
-        : `💧 お水: <span id="currentWaterNum">${state.waterCount}</span>杯`;
+      dom.currentWaterNum.textContent = String(state.waterCount);
+      dom.waterStatSub.innerHTML = `${state.stealthMode ? '💧 休憩' : '💧 お水'}: <span id="currentWaterNum">${state.waterCount}</span>${
+        state.stealthMode ? '回' : '杯'
+      }`;
 
-      // 純アルコール量・ほろ酔いステータス
       const g = state.pureAlcoholGrams;
-      const formattedGrams = Number.isInteger(g) ? String(g) : g.toFixed(1);
-      dom.alcoholStatTitle.textContent = state.stealthMode ? '累計数値 (g)' : '純アルコール量';
-      dom.pureAlcoholNum.textContent = formattedGrams;
+      dom.pureAlcoholNum.textContent = formatGrams(g);
 
-      const alcStatus = getAlcoholStatus(g);
-      dom.tipsyDot.className = `h-2.5 w-2.5 rounded-full ${alcStatus.dotClass}`;
-      dom.tipsyStatusLabel.className = `text-xs font-bold ${alcStatus.colorClass}`;
-      dom.tipsyStatusLabel.textContent = alcStatus.label;
+      const limitInfo = computePersonalLimitSummary(state.sessionLogs);
+      const meterScaleMax = limitInfo.shortLimitText
+        ? Math.max(60, Number(limitInfo.shortLimitText) || 60)
+        : 60;
 
-      // 酔いレベルメーター（最大60g基準でバー幅算出）
-      const meterPct = Math.min(100, Math.round((g / 60) * 100));
-      dom.drunkMeterFill.style.width = `${meterPct}%`;
-      dom.drunkMeterFill.className = `h-full rounded-full transition-all duration-500 ${alcStatus.barClass}`;
-      dom.drunkMeterLabel.textContent = state.stealthMode ? '進捗メーター' : '酔いレベルメーター';
-      dom.drunkMeterGuide.textContent = state.stealthMode
-        ? '目安 40g / 上限 60g'
+      if (g < 20) {
+        dom.tipsyDot.className = 'inline-block h-2.5 w-2.5 rounded-full bg-emerald-400';
+        dom.tipsyStatusLabel.className = 'text-emerald-400';
+        dom.tipsyStatusLabel.textContent = state.stealthMode ? '余裕あり（20g未満）' : '爽快・ほろ酔い前';
+      } else if (g < 40) {
+        dom.tipsyDot.className = 'inline-block h-2.5 w-2.5 rounded-full bg-amber-400';
+        dom.tipsyStatusLabel.className = 'text-amber-400';
+        dom.tipsyStatusLabel.textContent = state.stealthMode ? '中間ライン（20g超）' : 'ほろ酔いゾーン';
+      } else if (g < 60) {
+        dom.tipsyDot.className = 'inline-block h-2.5 w-2.5 rounded-full bg-orange-400';
+        dom.tipsyStatusLabel.className = 'text-orange-400';
+        dom.tipsyStatusLabel.textContent = state.stealthMode ? '注意ライン（40g超）' : '飲み過ぎ注意';
+      } else {
+        dom.tipsyDot.className = 'inline-block h-2.5 w-2.5 rounded-full bg-rose-500';
+        dom.tipsyStatusLabel.className = 'text-rose-400';
+        dom.tipsyStatusLabel.textContent = state.stealthMode ? '上限ライン（60g超）' : '限界ライン到達';
+      }
+
+      dom.drunkMeterGuide.textContent = limitInfo.shortLimitText
+        ? `適正 40g / 限界 60g / 自分目安 ${limitInfo.shortLimitText}`
         : '適正目安 40g / 限界 60g';
 
-      // アクションボタン文言
-      dom.nextDrinkBtnText.textContent = state.stealthMode
-        ? '次の枠を記録する'
-        : '次の1杯を飲む (記録する)';
-      dom.recordWaterBtnText.textContent = state.stealthMode
-        ? '水分を記録 (+0g)'
-        : 'お水を記録 (+0g)';
-      dom.endPartyBtnText.textContent = state.stealthMode
-        ? 'スケジュールを終了'
-        : '飲み会を終了する';
+      const meterPct = Math.min(100, Math.max(0, (g / meterScaleMax) * 100));
+      dom.drunkMeterFill.style.width = `${meterPct}%`;
 
-      // 履歴リスト描画
-      dom.historyHeading.textContent = state.stealthMode ? '本日の記録履歴' : '今日のドリンク履歴';
       dom.historyCountBadge.textContent = `${state.history.length}件`;
 
-      if (state.history.length === 0) {
-        dom.historyListContainer.innerHTML = `<p class="py-6 text-center text-xs text-slate-500">${
-          state.stealthMode ? 'まだ記録がありません' : 'まだ記録がありません'
-        }</p>`;
+      if (!state.history || state.history.length === 0) {
+        dom.historyListContainer.innerHTML =
+          '<p id="historyEmptyText" class="py-4 text-center text-xs text-slate-500">まだ記録がありません</p>';
       } else {
         dom.historyListContainer.innerHTML = state.history
           .map((item) => {
-            const gramsBadgeColor =
-              item.type === 'water'
-                ? 'text-sky-400'
-                : item.grams >= 20
-                ? 'text-amber-400'
-                : 'text-emerald-400';
-            const displayTitle = state.stealthMode && item.type === 'alcohol'
-              ? `記録項目 (${item.grams}g)`
+            const isWater = item.type === 'water';
+            const displayTitle = state.stealthMode
+              ? isWater
+                ? '定時休憩・水分確認'
+                : `スケジュール枠記録 (${item.title})`
               : item.title;
-            const displayEmoji = state.stealthMode && item.type === 'alcohol' ? '📌' : item.emoji;
+            const gramBadge = isWater
+              ? '<span class="tabular-nums rounded-md bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-300">+0g</span>'
+              : `<span class="tabular-nums rounded-md bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-300">+${formatGrams(
+                  item.grams
+                )}g</span>`;
 
             return `
-              <div class="flex items-center justify-between gap-3 py-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <span class="text-xl shrink-0">${displayEmoji}</span>
+              <div class="flex items-center justify-between gap-3 py-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-lg shrink-0">${state.stealthMode ? '📌' : item.emoji}</span>
                   <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                      <span class="tabular-nums text-xs font-bold text-slate-400">${item.time}</span>
-                      <span class="truncate text-sm font-bold text-slate-100">${displayTitle}</span>
-                    </div>
-                    <p class="truncate text-[11px] text-slate-400">${item.note}</p>
+                    <p class="truncate text-xs font-bold text-slate-100">${displayTitle}</p>
+                    <p class="tabular-nums text-[11px] text-slate-400">${item.time} · ${item.note || ''}</p>
                   </div>
                 </div>
-                <span class="tabular-nums shrink-0 text-xs font-extrabold ${gramsBadgeColor}">
-                  +${item.grams}g
-                </span>
+                ${gramBadge}
               </div>
             `;
           })
@@ -1743,8 +2422,7 @@
 
     dom.drinkChoiceBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const drinkId = btn.dataset.drinkId;
-        handleSelectDrink(drinkId);
+        handleSelectDrink(btn.dataset.drinkId);
       });
     });
 
@@ -1785,6 +2463,41 @@
     });
 
     dom.chaserDismissBtn.addEventListener('click', closeChaserModal);
+
+    dom.logDateFilterInput.addEventListener('change', (e) => {
+      state.selectedLogDate = e.target.value || getTodayISO();
+      state.showAllLogs = false;
+      saveState();
+      renderSetupScreen();
+    });
+
+    dom.logTodayBtn.addEventListener('click', () => {
+      state.selectedLogDate = getTodayISO();
+      state.showAllLogs = false;
+      saveState();
+      renderSetupScreen();
+    });
+
+    dom.logShowAllBtn.addEventListener('click', () => {
+      state.showAllLogs = true;
+      saveState();
+      renderSetupScreen();
+    });
+
+    dom.conditionChoiceBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!draftSummary) return;
+        draftSummary.condition = btn.dataset.condition;
+        renderConditionSelection(draftSummary.condition);
+      });
+    });
+
+    dom.saveSummaryLogBtn.addEventListener('click', finalizeAndSaveSummaryLog);
+    dom.discardSummaryBtn.addEventListener('click', discardSummaryAndReturnSetup);
+
+    dom.closeDetailModalBtn.addEventListener('click', closeArchiveDetailModal);
+    dom.closeDetailOkBtn.addEventListener('click', closeArchiveDetailModal);
+    dom.deleteArchiveItemBtn.addEventListener('click', deleteActiveArchiveItem);
 
     // 初期状態読み込みと描画
     loadState();
